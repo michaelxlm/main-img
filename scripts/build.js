@@ -20,6 +20,7 @@ const crypto = require('crypto');
 // 跨站图片接力规则单点源（与浏览器端 gallery.js 同一份文件）。
 // 白名单不许在 build.js 里再抄一份——历史上「双清单漂移」踩过两次。
 const GmRelay = require('../assets/js/relay.js');
+const { CONTACT_EMAIL } = require('./site-shell-registry');
 
 const ROOT = path.resolve(__dirname, '..');
 // M4 方案A（WO-227~230）：构建期读取中台下发的已采纳 SEO 增强建议（sites['main-img']）。
@@ -275,7 +276,7 @@ function renderFooter() {
   return '  <footer class="site-footer">\n    <div class="container">\n      <div class="footer-grid">\n'
     + '        <div class="footer-brand">\n          <a class="brand" href="/">\n            <span class="brand-mark">图</span>\n            <span class="brand-text">' + SITE_NAME + '</span>\n          </a>\n'
     + '          <p>高清壁纸图片精选，发现美图，装点屏幕</p>\n          <div class="footer-contact"><h4>联系</h4><ul>\n'
-    + '            <li><a href="mailto:xlm8826@gmail.com">xlm8826@gmail.com</a></li>\n            <li><a href="https://antucao.com" target="_blank" rel="noopener">反馈 / 其他 → antucao.com</a></li>\n          </ul></div>\n        </div>\n'
+    + '            <li><a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a></li>\n            <li><a href="https://antucao.com" target="_blank" rel="noopener">反馈 / 其他 → antucao.com</a></li>\n          </ul></div>\n        </div>\n'
     + '        <div class="footer-col"><h4>站点</h4><ul>\n'
     + '          <li><a href="/">首页</a></li>\n          <li><a href="/browse.html">全部图片</a></li>\n          <li><a href="/rank.html">热门排行</a></li>\n          <li><a href="/category.html">分类浏览</a></li>\n          <li><a href="/favorites.html">我的收藏</a></li>\n          <li><a href="/about.html">关于与免责</a></li>\n        </ul></div>\n'
     + '        <div class="footer-col"><h4>更多站点</h4>\n<ul>\n' + more + '\n</ul></div>\n      </div>\n'
