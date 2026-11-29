@@ -271,7 +271,6 @@ function renderFooter() {
     [ 'https://20101115.com/?src=hub', '年表拾遗 · 20101115.com' ],
     [ 'https://coupon.zangeng.com/?src=hub', '小满券仓 · coupon.zangeng.com' ],
     [ 'https://xuyiheng.com/?src=hub', '一成长笔记 · xuyiheng.com' ],
-    [ 'https://store.fangkelianmeng.com/?src=hub', '东北电动车汇 · store.fangkelianmeng.com' ],
   ].map(function (m) { return '  <li><a href="' + m[0] + '" target="_blank" rel="noopener">' + m[1] + '</a></li>'; }).join('\n');
   return '  <footer class="site-footer">\n    <div class="container">\n      <div class="footer-grid">\n'
     + '        <div class="footer-brand">\n          <a class="brand" href="/">\n            <span class="brand-mark">图</span>\n            <span class="brand-text">' + SITE_NAME + '</span>\n          </a>\n'
