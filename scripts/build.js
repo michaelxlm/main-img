@@ -23,14 +23,14 @@ const GmRelay = require('../assets/js/relay.js');
 const { CONTACT_EMAIL } = require('./site-shell-registry');
 
 const ROOT = path.resolve(__dirname, '..');
-// M4 方案A（WO-227~230）：构建期读取中台下发的已采纳 SEO 增强建议（sites['main-img']）。
+// M4 方案A（WO-227~230）：构建期读取中台下发的已采纳 SEO 增强建议（优先 sites['main-img']，缺失回退 sites['*']）。
 // fail-soft：文件缺失/坏 JSON 返回空串，不阻断构建（与本站 API 不可达降级同口径）。
 function readSeoEnhanceLd() {
   try {
     const full = path.join(ROOT, 'data', 'seo-enhance.json');
     if (!fs.existsSync(full)) return '';
     const json = JSON.parse(fs.readFileSync(full, 'utf8'));
-    const site = json && json.sites && json.sites['main-img'];
+    const site = (json && json.sites && json.sites['main-img']) || (json && json.sites && json.sites['*']);
     if (!site || !Array.isArray(site.ld)) return '';
     return site.ld.map(function (o) {
       return '<script type="application/ld+json">\n' + JSON.stringify(o).replace(/</g, '\\u003c') + '\n</script>';
