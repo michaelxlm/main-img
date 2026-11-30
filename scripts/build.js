@@ -286,8 +286,8 @@ function renderFooter() {
 }
 
 function renderScripts() {
-  return '  <script src="/assets/js/tracker.js?v=5"></script>\n'
-    + '  <script src="/assets/js/app.js?v=5"></script>\n'
+  return '  <script src="/assets/js/tracker.js" defer></script>\n'
+    + '  <script src="/assets/js/app.js" defer></script>\n'
     + '  <script>window.AdSlotsConfig={site:"img-fangkelianmeng",fallbackSrc:\'/data/ad-slots.json\'};</script>\n'
     + '  <script src="/assets/js/coupon-slot.js" defer></script>\n'
     + '  <script src="/assets/js/ad-slots.js" defer></script>\n';
@@ -314,13 +314,18 @@ function staticCard(item, detailSet, eager) {
   var ratio = w / h; if (ratio < 0.3) ratio = 0.3; if (ratio > 4) ratio = 4;
   var tags = (item.tag || []).slice(0, 3).map(function (t) { return '<span class="gm-tag">' + esc(t) + '</span>'; }).join('');
   var avif = thumbUrlAvif(item);
+  var raw = imgUrl(item);
+  var webp = isOssUrl(raw) ? [400, 800].map(function (width) { return ossResize(raw, width) + ' ' + width + 'w'; }).join(', ') : (raw ? raw + ' 1x, ' + raw + ' 2x' : '');
+  var sizes = '(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px';
   // 首屏前 6 张立即加载，避免「筛选收起后卡片已进视口但还在懒加载」出现空白。
   var loadingAttr = 'loading="' + (eager ? 'eager' : 'lazy') + '"' + (eager ? ' fetchpriority="high"' : '');
   // WO-219 消费腿（预渲染与 gallery.js 运行时同口径）：alt 优先取 API 附上的生成值（rank/sample 都走
   //   service 的 _attachAlt），title 只作兜底，去掉通用 '壁纸' 占位词；JSON-LD 的 name 与面包屑仍用 title。
+  var srcsetAttr = webp ? ' srcset="' + escAttr(webp) + '"' : '';
+  var imageAttrs = srcsetAttr + ' sizes="' + sizes + '" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" referrerpolicy="no-referrer" style="aspect-ratio:' + ratio.toFixed(4) + '"';
   var imgHtml = avif
-    ? '<picture><source srcset="' + escAttr(avif) + '" type="image/avif"><img src="' + escAttr(thumbUrl(item)) + '" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" referrerpolicy="no-referrer" style="aspect-ratio:' + ratio.toFixed(4) + '"></picture>'
-    : '<img src="' + escAttr(thumbUrl(item)) + '" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" referrerpolicy="no-referrer" style="aspect-ratio:' + ratio.toFixed(4) + '">';
+    ? '<picture><source srcset="' + escAttr(avif) + '" type="image/avif"><source srcset="' + escAttr(webp) + '" type="image/webp"><img src="' + escAttr(thumbUrl(item)) + '"' + imageAttrs + '></picture>'
+    : '<img src="' + escAttr(thumbUrl(item)) + '"' + imageAttrs + '>';
   return '<a class="gm-card" href="' + escAttr(href) + '">'
     + imgHtml
     + '<div class="gm-overlay"><div class="gm-overlay-title">' + esc(item.title || '未命名壁纸') + '</div>'

@@ -307,6 +307,13 @@
 
     var src = thumbUrl(item);
     var avifSrc = thumbUrlAvif(item);
+    var webpSrc = '';
+    var rawUrl = imgUrl(item);
+    if (isOssUrl(rawUrl) && !/\.gif([?#]|$)/i.test(rawUrl)) {
+      webpSrc = ossResize(rawUrl, 400) + ' 400w, ' + ossResize(rawUrl, 800) + ' 800w';
+    } else {
+      webpSrc = (otherThumb(item) || rawUrl) + ' 1x, ' + rawUrl + ' 2x';
+    }
     var w = parseInt(item.width, 10) || 400;
     var h = parseInt(item.height, 10) || 300;
     // 计算 aspect-ratio，限制在合理范围防止极端比例导致拉伸
@@ -351,8 +358,9 @@
       //   去掉通用的 '壁纸' 占位词：每张都同一个词对图搜与读屏都是噪声，两者都缺才留空。
       (avifSrc
         ? '<picture><source srcset="' + escAttr(avifSrc) + '" type="image/avif">'
-          + '<img src="' + escAttr(src) + '" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '"></picture>'
-        : '<img src="' + escAttr(src) + '" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '">') +
+          + '<source srcset="' + escAttr(webpSrc) + '" type="image/webp">'
+          + '<img src="' + escAttr(src) + '" srcset="' + escAttr(webpSrc) + '" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '"></picture>'
+        : '<img src="' + escAttr(src) + '" srcset="' + escAttr(webpSrc) + '" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '">') +
       '<div class="gm-overlay">' +
         '<div class="gm-overlay-title">' + escHtml(item.title || '未命名壁纸') + '</div>' +
         '<div class="gm-overlay-meta">' +
