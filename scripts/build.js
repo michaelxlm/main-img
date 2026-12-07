@@ -307,6 +307,16 @@ function renderShell(o) {
 }
 
 /* ------------------------------ 卡片渲染 ------------------------------ */
+// WO-394：alt 兜底链——生成 alt → title → 首标签 → 原图文件名，保证 SSG 卡 alt 非空且互异。
+function cardAlt(item) {
+  if (item.alt && String(item.alt).trim()) return String(item.alt).trim();
+  if (item.title && String(item.title).trim()) return String(item.title).trim();
+  var tags = item.tag || item.tags;
+  if (Array.isArray(tags) && tags.length && String(tags[0]).trim()) return String(tags[0]).trim();
+  var url = imgUrl(item) || '';
+  var file = String(url).split(/[?#]/)[0].split('/').pop() || '';
+  return file || '壁纸图片';
+}
 // 运行时可跳转详情的卡片带 data-detail，静态卡片直接渲染为 <a href>
 function staticCard(item, detailSet, eager) {
   var href = detailSet[item._id] ? ('/p/' + item._id + '.html') : ('/browse.html?type=' + xenc(item.type && item.type[0] ? item.type[0] : ''));
@@ -322,7 +332,7 @@ function staticCard(item, detailSet, eager) {
   // WO-219 消费腿（预渲染与 gallery.js 运行时同口径）：alt 优先取 API 附上的生成值（rank/sample 都走
   //   service 的 _attachAlt），title 只作兜底，去掉通用 '壁纸' 占位词；JSON-LD 的 name 与面包屑仍用 title。
   var srcsetAttr = webp ? ' srcset="' + escAttr(webp) + '"' : '';
-  var imageAttrs = srcsetAttr + ' sizes="' + sizes + '" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" referrerpolicy="no-referrer" style="aspect-ratio:' + ratio.toFixed(4) + '"';
+  var imageAttrs = srcsetAttr + ' sizes="' + sizes + '" alt="' + escAttr(cardAlt(item)) + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" referrerpolicy="no-referrer" style="aspect-ratio:' + ratio.toFixed(4) + '"';
   var imgHtml = avif
     ? '<picture><source srcset="' + escAttr(avif) + '" type="image/avif"><source srcset="' + escAttr(webp) + '" type="image/webp"><img src="' + escAttr(thumbUrl(item)) + '"' + imageAttrs + '></picture>'
     : '<img src="' + escAttr(thumbUrl(item)) + '"' + imageAttrs + '>';

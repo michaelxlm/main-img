@@ -111,6 +111,14 @@
   columns: 5;
   column-gap: 14px;
 }
+/* WO-394：运行时卡片外层 wrapper 包住 <a class=gm-card> 与兄弟操作区，避免 a 内嵌交互元素。
+   SSG 静态卡仍是裸 <a class=gm-card>，两套共用卡片视觉。 */
+.gm-card-wrap {
+  position: relative;
+  margin-bottom: 14px;
+  break-inside: avoid;
+}
+.gm-card-wrap .gm-card { margin-bottom: 0; }
 .gm-card {
   display: block;
   position: relative;
@@ -194,7 +202,10 @@
   position: absolute; top: 8px; right: 8px; z-index: 2;
   display: flex; gap: 6px; opacity: 0; transition: opacity var(--dur-base) ease;
 }
-@media (hover: hover) { .gm-card:hover .gm-actions { opacity: 1; } }
+@media (hover: hover) {
+  .gm-card:hover .gm-actions,
+  .gm-card-wrap:hover .gm-actions { opacity: 1; }
+}
 /* 触屏设备无 hover，收藏/下载按钮常显，否则永久不可见 */
 @media (hover: none) { .gm-actions { opacity: 1; } }
 .gm-action-btn {

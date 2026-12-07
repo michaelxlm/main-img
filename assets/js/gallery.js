@@ -299,11 +299,29 @@
   }
 
   /* ------------------------------ DOM 渲染 ------------------------------ */
+  // WO-394：alt 兜底链——后端生成 alt → title → 首标签 → 原图文件名，保证 30/30 非空且互异。
+  function cardAlt(item) {
+    if (item.alt && String(item.alt).trim()) return String(item.alt).trim();
+    if (item.title && String(item.title).trim()) return String(item.title).trim();
+    var tags = item.tag || item.tags;
+    if (Array.isArray(tags) && tags.length && String(tags[0]).trim()) return String(tags[0]).trim();
+    var url = imgUrl(item) || '';
+    var file = String(url).split(/[?#]/)[0].split('/').pop() || '';
+    return file || '壁纸图片';
+  }
+
   function createCard(item, index) {
-    var card = doc.createElement('div');
+    // WO-394：外层 wrapper 包住可聚焦的 <a class=gm-card>（图片+信息，语义链接），
+    // 操作按钮（收藏 <button> / 下载 <a>）作为兄弟节点放在 wrapper 内，避免 a 套 a/button 的嵌套交互违规。
+    var wrap = doc.createElement('div');
+    wrap.className = 'gm-card-wrap';
+    wrap.setAttribute('data-id', item._id);
+    var card = doc.createElement('a');
     card.className = 'gm-card';
+    card.href = '/p/' + encodeURIComponent(item._id) + '.html';
     card.setAttribute('data-id', item._id);
     card.setAttribute('data-index', index);
+    var altText = cardAlt(item);
 
     var src = thumbUrl(item);
     var avifSrc = thumbUrlAvif(item);
@@ -347,20 +365,22 @@
     var loadingAttr = 'loading="' + (index < 6 ? 'eager' : 'lazy') + '"'
       + (index < 6 ? ' fetchpriority="high"' : '');
 
+    // WO-394：操作按钮作为 <a> 的兄弟节点挂载，避免 a 内嵌 button/a 的嵌套交互违规。
+    var actionsHtml =
+      '<div class="gm-actions">' +
+        '<button type="button" class="gm-action-btn gm-fav' + favOn + '" data-fav="1" aria-label="收藏" title="收藏">♥</button>' +
+        '<a class="gm-action-btn" href="' + escAttr(imgUrl(item)) + '" target="_blank" rel="noopener" aria-label="查看原图" title="查看原图" download>⤓</a>' +
+      '</div>';
     card.innerHTML =
       rankHtml +
-      '<div class="gm-actions">' +
-        '<button class="gm-action-btn gm-fav' + favOn + '" data-fav="1" aria-label="收藏" title="收藏">♥</button>' +
-        '<a class="gm-action-btn" href="' + escAttr(imgUrl(item)) + '" target="_blank" rel="noopener" aria-label="查看原图" title="查看原图" download>⤓</a>' +
-      '</div>' +
       // WO-219 消费腿（卡片与灯箱同口径）：alt 优先用后端生成的 altText（接口附 { alt, altSource }），
       //   title 只作兜底（生成腿现网 5/338,305，只认 alt 会把几乎全部图卡渲染成空 alt）；
       //   去掉通用的 '壁纸' 占位词：每张都同一个词对图搜与读屏都是噪声，两者都缺才留空。
       (avifSrc
         ? '<picture><source srcset="' + escAttr(avifSrc) + '" type="image/avif">'
           + '<source srcset="' + escAttr(webpSrc) + '" type="image/webp">'
-          + '<img src="' + escAttr(src) + '" srcset="' + escAttr(webpSrc) + '" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '"></picture>'
-        : '<img src="' + escAttr(src) + '" srcset="' + escAttr(webpSrc) + '" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px" alt="' + escAttr(item.alt || item.title || '') + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '">') +
+          + '<img src="' + escAttr(src) + '" srcset="' + escAttr(webpSrc) + '" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px" alt="' + escAttr(altText) + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '"></picture>'
+        : '<img src="' + escAttr(src) + '" srcset="' + escAttr(webpSrc) + '" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px" alt="' + escAttr(altText) + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '">') +
       '<div class="gm-overlay">' +
         '<div class="gm-overlay-title">' + escHtml(item.title || '未命名壁纸') + '</div>' +
         '<div class="gm-overlay-meta">' +
@@ -371,6 +391,9 @@
         popHtml +
         tagsHtml +
       '</div>';
+    wrap.appendChild(card);
+    // WO-394：按钮与链接移到 <a> 之外，作为 wrapper 的兄弟节点，消除嵌套可交互元素。
+    wrap.insertAdjacentHTML('beforeend', actionsHtml);
 
     // 入场渐入：首屏内逐张错开，追加批次不重复动画（重渲染时观感更柔和）
     if (index >= 0 && index < 15) card.style.animationDelay = (index % 15) * 40 + 'ms';
@@ -404,14 +427,23 @@
       });
     }
 
-    // 点击卡片打开灯箱（按 _id 定位，支持 aspect 客户端过滤后渲染索引与 state.items 错位）
+    // WO-394：卡片改为 <a href="/p/{id}.html">，天然可 Tab 聚焦、Enter 激活；
+    // 普通点击/Enter 仍开灯箱（沿用既有交互），Ctrl/Cmd/Shift/中键点击保留原生新页打开详情。
     card.addEventListener('click', function (e) {
-      if (e.target.closest('.gm-actions')) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
+      if (e.cancelable) e.preventDefault();
+      openLightboxById(item._id);
+    });
+    // Space 激活（<a> 原生只响应 Enter）：与 div+role=link 方案键盘口径一致。
+    card.addEventListener('keydown', function (e) {
+      if (e.key !== ' ' && e.key !== 'Spacebar') return;
+      if (e.target !== card) return;
+      if (e.cancelable) e.preventDefault();
       openLightboxById(item._id);
     });
 
-    // 收藏按钮
-    var favBtn = $('.gm-fav', card);
+    // 收藏按钮（操作区在 wrapper 内、与 <a> 兄弟，故从 wrap 查）
+    var favBtn = $('.gm-fav', wrap);
     if (favBtn) {
       favBtn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -420,7 +452,7 @@
         if (global.Tracker) global.Tracker.track('favorite', { action: added ? 'add' : 'remove', id: item._id });
         // 收藏页内取消收藏：即时移除该卡，保持列表与存储一致
         if (state.mode === 'favorites' && !added) {
-          if (card.parentNode) card.parentNode.removeChild(card);
+          if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
           state.items = state.items.filter(function (it) { return it._id !== item._id; });
           updateCount(state.items.length ? '共 ' + state.items.length + ' 张收藏' : '');
           if (!state.items.length) showState($('#gmState'), FAV_EMPTY_MSG);
@@ -430,7 +462,7 @@
     }
 
     // 卡片上直接下载/查看原图时补报一次下载计数（no-cors 火忘，不阻塞跳转）
-    var dlLink = $('.gm-actions a', card);
+    var dlLink = $('.gm-actions a', wrap);
     if (dlLink) {
       dlLink.addEventListener('click', function () {
         apiPost('operation', { img_id: item._id, type: 'download', inc: 1 });
@@ -439,7 +471,7 @@
 
     // 收藏页卡片可加入命名合集；成员关系与收藏本身分开保存。
     if (state.mode === 'favorites' && global.GMFavorites) {
-      var actions = $('.gm-actions', card);
+      var actions = $('.gm-actions', wrap);
       var collections = global.GMFavorites.collections();
       if (actions && collections.length) {
         var picker = doc.createElement('select');
@@ -466,7 +498,7 @@
       }
     }
 
-    return card;
+    return wrap;
   }
 
   function createSkeleton() {
@@ -537,7 +569,7 @@
       if (!item) return;
       var added = toggleFavorite(item);
       this.classList.toggle('is-on', added);
-      var gridBtn = $('.gm-card[data-id="' + item._id + '"] .gm-fav');
+      var gridBtn = $('.gm-card-wrap[data-id="' + item._id + '"] .gm-fav');
       if (gridBtn) gridBtn.classList.toggle('is-on', added);
       if (global.Tracker) global.Tracker.track('favorite', { action: added ? 'add' : 'remove', id: item._id });
     });
