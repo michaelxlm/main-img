@@ -310,6 +310,20 @@
     return file || '壁纸图片';
   }
 
+  // WO-400：标题优先取接口 title；缺失时用首标签、原图文件名兜底，不得统一输出占位标题。
+  function cardTitle(item) {
+    if (item.title && String(item.title).trim()) return String(item.title).trim();
+    var tags = item.tag || item.tags;
+    if (Array.isArray(tags)) {
+      for (var i = 0; i < tags.length; i++) {
+        if (tags[i] && String(tags[i]).trim()) return String(tags[i]).trim();
+      }
+    }
+    var url = imgUrl(item) || '';
+    var file = String(url).split(/[?#]/)[0].split('/').pop() || '';
+    return file;
+  }
+
   function createCard(item, index) {
     // WO-394：外层 wrapper 包住可聚焦的 <a class=gm-card>（图片+信息，语义链接），
     // 操作按钮（收藏 <button> / 下载 <a>）作为兄弟节点放在 wrapper 内，避免 a 套 a/button 的嵌套交互违规。
@@ -382,7 +396,7 @@
           + '<img src="' + escAttr(src) + '" srcset="' + escAttr(webpSrc) + '" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px" alt="' + escAttr(altText) + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '"></picture>'
         : '<img src="' + escAttr(src) + '" srcset="' + escAttr(webpSrc) + '" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px" alt="' + escAttr(altText) + '" width="' + w + '" height="' + h + '" ' + loadingAttr + ' decoding="async" data-loaded="0" referrerpolicy="no-referrer" style="aspect-ratio:' + aspectRatio + '">') +
       '<div class="gm-overlay">' +
-        '<div class="gm-overlay-title">' + escHtml(item.title || '未命名壁纸') + '</div>' +
+        '<div class="gm-overlay-title">' + escHtml(cardTitle(item)) + '</div>' +
         '<div class="gm-overlay-meta">' +
           (item.width && item.height ? '<span>' + escHtml(item.width) + '×' + escHtml(item.height) + '</span>' : '') +
           (item.format ? '<span>' + escHtml(item.format) + '</span>' : '') +
@@ -654,8 +668,8 @@
     var avifUrl = lightboxImgUrlAvif(item);
     img.src = lightboxImgUrl(item);
     if (avifSource && avifUrl) avifSource.srcset = avifUrl;
-    img.alt = item.alt || item.title || '';
-    title.textContent = item.title || '未命名壁纸';
+    img.alt = cardAlt(item);
+    title.textContent = cardTitle(item);
     var parts = [];
     if (item.width && item.height) parts.push(item.width + '×' + item.height);
     if (item.format) parts.push(item.format);
