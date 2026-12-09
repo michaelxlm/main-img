@@ -533,8 +533,10 @@ function genDetailPage(item, detailSet, siblings) {
 // 与两 manifest 站的 fingerprint manifest token 同算法：源码一变令牌即变，回访下次可见。
 // 集合与 packages/site-sdk/sync.js 的 WEB_SDKS + slot-loader 合并加载器对齐。
 // 收藏数据层与画廊也按内容哈希失效，避免同一天发布后回访用户继续使用旧收藏逻辑。
-var SLOT_SDK = /^\/assets\/js\/(ad-slots|coupon-slot|img-slot|slot-loader|mp-slot|tracker|favorites-store|favorites-ui|gallery|relay)\.js$/;
-function slotContentHash(rel) {
+// WO-400（2026-12-09）：站点 CSS 曾因日期戳在同日二次部署后仍被 CDN 以旧 ?v= 缓存命中
+// （源站 main.css 已含 44px 修复，带 ?v=2026.12.09 的响应仍是旧版）。故 CSS 与全部 JS
+// 一律走内容哈希，只有 detail-set.js 例外（与生成页同批产出、必须常新）。
+function assetContentHash(rel) {
   var abs = path.join(ROOT, rel.replace(/^\//, ''));
   try {
     return crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex').slice(0, 10);
@@ -544,17 +546,14 @@ function slotContentHash(rel) {
 }
 function stampAssets(htmlFile) {
   var html = fs.readFileSync(htmlFile, 'utf8');
-  html = html.replace(/href="(\/assets\/css\/[^"?]+)(\?[^"]*)?"/g, 'href="$1?v=' + BUILD_VERSION + '"');
+  html = html.replace(/href="(\/assets\/css\/[^"?]+)(\?[^"]*)?"/g, function (m, p1) {
+    return 'href="' + p1 + '?v=' + (assetContentHash(p1) || BUILD_VERSION) + '"';
+  });
   // detail-set.js 不盖版本令牌：它与生成页同批产出、必须常新，
   // 若随日级版本缓存会把灯箱「查看详情」链到已清退的旧详情页（304 最长一天）
-  html = html.replace(/src="(\/assets\/js\/[^"?]+)(\?[^"]*)?"/g, function (m, p1, p2) {
+  html = html.replace(/src="(\/assets\/js\/[^"?]+)(\?[^"]*)?"/g, function (m, p1) {
     if (/\/detail-set\.js$/.test(p1)) return 'src="' + p1 + '"';
-    // slot SDK 与收藏/画廊脚本用内容哈希（源在则哈希、源缺则回落日期戳）；其余 JS 维持日期戳
-    if (SLOT_SDK.test(p1)) {
-      var h = slotContentHash(p1);
-      return 'src="' + p1 + '?v=' + (h || BUILD_VERSION) + '"';
-    }
-    return 'src="' + p1 + '?v=' + BUILD_VERSION + '"';
+    return 'src="' + p1 + '?v=' + (assetContentHash(p1) || BUILD_VERSION) + '"';
   });
   html = html.replace(/data-build="[^"]*"/g, 'data-build="' + BUILD_VERSION + '"');
   fs.writeFileSync(htmlFile, html, 'utf8');

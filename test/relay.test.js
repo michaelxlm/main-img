@@ -130,7 +130,13 @@ test('接线齐备：构建期、运行期、样式与 4 个主页面', () => {
   const css = fs.readFileSync(path.join(ROOT, 'assets/css/gallery.css'), 'utf8');
   assert.ok(build.includes(`require('../assets/js/relay.js')`), 'build.js 未引用 relay.js，详情页不会有入口');
   assert.ok(build.includes('relayHref'), 'build.js 详情页未落接力链接');
-  assert.match(build, /SLOT_SDK = [^\n]*\|relay\)/, 'relay.js 未走内容哈希，改规则后同日内回访用户仍拿旧逻辑');
+  // WO-400：内容哈希已从 slot 白名单推广到全部站点 CSS/JS；relay.js 改规则后同日
+  // 立即换 ?v=，不再依赖 SLOT_SDK 枚举。断言单源函数与两条盖章路径都在。
+  const stamp = build.slice(build.indexOf('function stampAssets('), build.indexOf('function stampDir('));
+  assert.match(build, /function assetContentHash\(rel\)/, 'build.js 缺少统一内容哈希函数');
+  assert.ok((stamp.match(/assetContentHash\(p1\)/g) || []).length >= 2,
+    'CSS 与 JS 两条盖章路径未都走内容哈希，同日部署仍会命中旧 immutable 缓存');
+  assert.ok(!/href="\$1\?v=' \+ BUILD_VERSION/.test(stamp), 'CSS 仍在用日期戳令牌');
   assert.ok(gallery.includes('gm-lightbox-palette'), 'gallery.js 灯箱缺接力按钮');
   assert.ok(gallery.includes('GmRelay.paletteLink'), 'gallery.js 未接线规则源');
   assert.ok(gallery.includes(`'relay_palette'`), '灯箱接力缺点击埋点');
