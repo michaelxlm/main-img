@@ -727,6 +727,69 @@ function pickDetailIds(itemsByCat) {
   return cands.slice(0, limit).map(function (c) { return c.it; });
 }
 
+/* ------------------------------ WO-386 场景取图入口 ------------------------------ */
+// 场景入口只复用本轮已从现有中台图源拉取的图片：按 data/scenes.json 关键词筛选标题/标签，
+// 不新增图源、不新建数据表、不增加人工标注；下载两档用现有 OSS resize 参数生成。
+function sceneItems(scene, pool) {
+  var seen = {};
+  var hits = [];
+  var fallback = [];
+  (pool || []).forEach(function (it) {
+    if (!it || !it._id || seen[it._id]) return;
+    seen[it._id] = true;
+    var text = [ it.title, it.alt, it.desc ].concat(it.tag || it.tags || []).join(' ');
+    if (scene.keywords.some(function (kw) { return text.indexOf(kw) >= 0; })) hits.push(it);
+    if ((it.type || []).indexOf(scene.fallbackType) >= 0) fallback.push(it);
+  });
+  var list = hits.length >= 24 ? hits : hits.concat(fallback.filter(function (it) { return hits.indexOf(it) < 0; }));
+  return list;
+}
+
+function genScenePage(scene, items, detailSet, pageIndex, totalPages) {
+  var pageSize = 24;
+  var name = scene.name;
+  var rel = '/scene/' + scene.slug + (pageIndex > 1 ? '-' + pageIndex : '') + '.html';
+  var canonical = SITE_URL + rel;
+  var title = name + '壁纸场景取图 · ' + (pageIndex > 1 ? '第 ' + pageIndex + ' 页 · ' : '') + '高清图片 | ' + SITE_NAME;
+  var desc = SITE_NAME + name + '场景壁纸，按现有图库标题与标签筛选，适配手机与桌面；每张图可切换两档尺寸下载。';
+  var grid = items.map(function (it, i) { return staticCard(it, detailSet, i < 6); }).join('\n          ');
+  var pager = [];
+  for (var i = 1; i <= totalPages; i++) {
+    pager.push(i === pageIndex
+      ? '<span aria-current="page">' + i + '</span>'
+      : '<a href="/scene/' + scene.slug + (i > 1 ? '-' + i : '') + '.html">' + i + '</a>');
+  }
+  var downloads = items.slice(0, 6).map(function (it) {
+    var raw = imgUrl(it);
+    if (!raw) return '';
+    var phone = isOssUrl(raw) ? ossResize(raw, 1080) : raw;
+    var desktop = isOssUrl(raw) ? ossResize(raw, 1920) : raw;
+    return '        <li>' + esc(it.title || cardAlt(it)) + ' · <a href="' + escAttr(phone) + '" download>手机 1080</a> / <a href="' + escAttr(desktop) + '" download>桌面 1920</a></li>';
+  }).filter(Boolean).join('\n');
+  var itemList = { '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: items.length,
+    itemListElement: items.slice(0, pageSize).map(function (it, i) { return { '@type': 'ListItem', position: i + 1, url: SITE_URL + '/p/' + it._id + '.html' }; }) };
+  var collection = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: name + '壁纸', description: desc, url: canonical, inLanguage: 'zh-CN' };
+  var crumb = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: SITE_URL + '/' },
+    { '@type': 'ListItem', position: 2, name: '分类', item: SITE_URL + '/category.html' },
+    { '@type': 'ListItem', position: 3, name: name, item: SITE_URL + '/scene/' + scene.slug + '.html' },
+  ] };
+  var body = '  <main id="main">\n    <section class="section hero"><div class="container">\n'
+    + '      <span class="eyebrow">场景 · ' + esc(name) + '</span><h1>' + esc(name) + '壁纸取图</h1>\n'
+    + '      <p class="hero-sub">' + esc(scene.desc) + '</p>\n'
+    + '      <div class="btn-row"><a class="btn btn-ghost" href="/category.html">全部分类</a><a class="btn btn-ghost" href="/scene/other.html">其他场景</a></div>\n'
+    + '    </div></section>\n'
+    + '    <section class="section"><div class="container">\n'
+    + '      <div class="section-head left"><h2>' + esc(name) + '精选 · 第 ' + pageIndex + '/' + totalPages + ' 页</h2></div>\n'
+    + '      <div class="gm-grid">\n          ' + grid + '\n      </div>\n'
+    + '      <nav class="btn-row center mt-32" aria-label="分页">' + pager.join(' ') + '</nav>\n'
+    + '      <div class="section-head left mt-32"><h2>两档尺寸下载（前 6 张）</h2></div>\n<ul class="gm-tag">' + downloads + '</ul>\n'
+    + '    </div></section>\n  </main>\n';
+  return { file: path.join(ROOT, 'scene', rel.replace(/^\/scene\//, '')), rel: rel, title: title, changefreq: 'weekly', priority: '0.7',
+    html: renderShell({ title: title, desc: desc, keywords: name + '壁纸,' + name + '场景,' + SITE_NAME, canonical: rel,
+      jsonld: ld([collection, crumb, itemList]), body: body, activeNav: 'category', page: 'category-landing' }) };
+}
+
 /* ------------------------------ 主流程 ------------------------------ */
 async function main() {
   console.log('Building main-img v' + BUILD_VERSION + '...\n');
@@ -898,6 +961,38 @@ async function main() {
       fs.writeFileSync(page.file, page.html, 'utf8');
       extraPages.push({ loc: page.rel, changefreq: page.changefreq, priority: page.priority });
     });
+
+    // WO-386：场景取图入口（复用本轮图池，按标题/标签确定性筛选，首屏 24 张 + 分页）
+    try {
+      var scenes = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'scenes.json'), 'utf8')).scenes || [];
+      fs.mkdirSync(path.join(ROOT, 'scene'), { recursive: true });
+      var pool = (itemsByCat.__global__ || []).concat(Object.keys(itemsByCat).filter(function (k) { return k !== '__global__'; })
+        .reduce(function (acc, k) { return acc.concat(itemsByCat[k] || []); }, []));
+      var sceneCards = scenes.map(function (scene) {
+        return '<a class="card" href="/scene/' + scene.slug + '.html"><span class="card-icon">' + scene.icon + '</span><h3>' + esc(scene.name) + '</h3><p>' + esc(scene.desc) + '</p><span class="card-link">查看壁纸 →</span></a>';
+      }).join('');
+      var indexHtml = renderShell({ title: '场景取图 · 节气与情绪壁纸 | ' + SITE_NAME, desc: '按节气与情绪场景从现有图库挑选壁纸，手机与桌面两档尺寸下载。',
+        canonical: '/scene/index.html', jsonld: ld([{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '场景取图', url: SITE_URL + '/scene/index.html' }]),
+        body: '  <main id="main"><section class="section hero"><div class="container"><span class="eyebrow">场景取图</span><h1>按场景挑一张壁纸</h1><p class="hero-sub">从现有图库筛选，不新增图源，也不增加人工标注。</p></div></section><section class="section"><div class="container"><div class="grid grid-3">' + sceneCards + '</div></div></section></main>',
+        activeNav: 'category', page: 'category-landing' });
+      fs.writeFileSync(path.join(ROOT, 'scene', 'index.html'), indexHtml, 'utf8');
+      fs.writeFileSync(path.join(ROOT, 'scene', 'other.html'), indexHtml, 'utf8');
+      extraPages.push({ loc: '/scene/index.html', changefreq: 'weekly', priority: '0.7' });
+
+      scenes.forEach(function (scene) {
+        var list = sceneItems(scene, pool);
+        var pageSize = 24;
+        var totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+        for (var pg = 1; pg <= totalPages; pg++) {
+          var page = genScenePage(scene, list.slice((pg - 1) * pageSize, pg * pageSize), detailSet, pg, totalPages);
+          fs.writeFileSync(page.file, page.html, 'utf8');
+          extraPages.push({ loc: page.rel, changefreq: page.changefreq, priority: page.priority });
+        }
+        console.log('  scene[' + scene.slug + '] → ' + list.length + ' 张 / ' + totalPages + ' 页');
+      });
+    } catch (e) {
+      console.log('  scene 生成失败（非致命，保留旧产物）:', e.message);
+    }
 
     // 清退：仅删「本轮确认无数据」的旧落地页（抽样未命中、API 失败都不删，防抖动）
     if (!degraded && (Object.keys(generatedSlugs).length || Object.keys(emptyConfirmed).length)) {
