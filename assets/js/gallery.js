@@ -555,6 +555,12 @@
     if (lightboxEl) return;
     lightboxEl = doc.createElement('div');
     lightboxEl.className = 'gm-lightbox';
+    // WO-394：关闭态灯箱仅靠 opacity/pointer-events 隐藏，仍会被 axe 判为「内容不在地标内」
+    // （cat.keyboard 的 region 规则）。补齐 dialog 语义并在关闭时 aria-hidden，避免误报与读屏穿透。
+    lightboxEl.setAttribute('role', 'dialog');
+    lightboxEl.setAttribute('aria-modal', 'true');
+    lightboxEl.setAttribute('aria-label', '图片预览');
+    lightboxEl.setAttribute('aria-hidden', 'true');
     lightboxEl.innerHTML =
       '<div class="gm-lightbox-inner">' +
         '<button class="gm-lightbox-close" aria-label="关闭">✕</button>' +
@@ -629,6 +635,7 @@
     lightboxIdx = index;
     updateLightbox();
     lightboxEl.classList.add('is-open');
+    lightboxEl.removeAttribute('aria-hidden');
     doc.body.style.overflow = 'hidden';
     var item = state.items[index];
     if (global.Tracker) global.Tracker.track('lightbox_open', { id: item && item._id });
@@ -642,6 +649,7 @@
   function closeLightbox() {
     if (!lightboxEl) return;
     lightboxEl.classList.remove('is-open');
+    lightboxEl.setAttribute('aria-hidden', 'true');
     doc.body.style.overflow = '';
     lightboxIdx = -1;
   }
