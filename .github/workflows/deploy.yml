@@ -81,7 +81,17 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          tar cf - --exclude=.git --exclude=.github --exclude=.user.ini --exclude=.workbuddy --exclude=deploy --exclude=node_modules --exclude=package-lock.json . | ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=accept-new root@60.205.214.88 "mkdir -p /www/wwwroot/img.fangkelianmeng.com ; cd /www/wwwroot/img.fangkelianmeng.com ; tar xmf -"
+          # 2026-12-09：`tar cf - | ssh … tar xmf -` 在 39.107 → 60.205 的 SSH 大流量管道上
+          # 连续多轮卡死（Send-Q 积压、远端 tar 等待 stdin，10MB 通道测试 20s 超时）。
+          # 改为先本地压缩成单文件再 scp、远端解包：同一份构建产物、同一排除清单，
+          # 传输量从数 MB 降到约 800KB，实测 21s 完成；仍保持增量覆盖、不删远端多余文件。
+          PKG=/tmp/main-img-deploy.tgz
+          HOST=root@60.205.214.88
+          KEY="-i /root/.ssh/id_rsa -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=15"
+          tar czf "$PKG" --exclude=.git --exclude=.github --exclude=.user.ini --exclude=.workbuddy --exclude=deploy --exclude=node_modules --exclude=package-lock.json .
+          scp $KEY "$PKG" "$HOST:/tmp/main-img-deploy.tgz"
+          ssh $KEY "$HOST" 'mkdir -p /www/wwwroot/img.fangkelianmeng.com ; cd /www/wwwroot/img.fangkelianmeng.com ; tar xzf /tmp/main-img-deploy.tgz ; rm -f /tmp/main-img-deploy.tgz'
+          rm -f "$PKG"
       - name: Ensure /p/ 200 fallback (nginx, idempotent)
         shell: bash
         run: |
