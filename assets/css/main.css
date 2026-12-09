@@ -424,7 +424,11 @@ body[data-page="home"] .section { padding-top: 24px; padding-bottom: 24px; }
 .ss-footer .ss-brand-link,
 .ss-footer .ss-col ul a,
 .ss-footer .ss-contact a,
-.ss-footer .ss-bottom a {
+.ss-footer .ss-bottom a,
+/* about 页的 .ss-about 区块由 site-shell 注入到 <main>，不在 .ss-footer 内，需单独覆盖 */
+.ss-about-grid a,
+.ss-about-mail,
+.ss-about-links a {
   display: inline-flex !important;
   align-items: center !important;
   min-width: 44px !important;
