@@ -1,7 +1,7 @@
 ---
 title: 小满美图（img.fangkelianmeng.com）
 owner: Michaelxlm
-updated: 2026-11-04
+updated: 2026-12-09
 scope: main-img
 status: 有效
 tags: [main-img, 静态站]
@@ -44,7 +44,7 @@ main-img/
 │   ├── type-registry.json   # 分类码登记表（build.js 自动维护，防抽样波动抖动）
 │   └── index-observation.json  # 收录观测台账（与 sitemap 一一对应）
 ├── scripts/
-│   ├── build.js             # 构建：精选集预渲染（分类落地页 + 详情精选页）+ 重写 sitemap + 台账同步 + 盖 ?v=
+│   ├── build.js             # 构建：精选集预渲染（分类落地页 + 详情精选页）+ 重写 sitemap + 台账同步 + 盖内容哈希 ?v=
 │   └── index-observation.js # 线上可访问性 + 收录观测核对（回写台账）
 ├── deploy/
 │   └── nginx.conf           # Nginx 配置参考
@@ -84,7 +84,7 @@ main-img/
 node scripts/build.js
 ```
 
-拉取中台 sample/rank 接口（**WO-155 正常扩容**：每类按 `sort=download` 追加拉取 6 页，候选池 `PER_CATEGORY_FETCH=200`）→ 枚举真实分类码（`data/type-registry.json` 累计登记防抽样抖动）→ 按质量分级（有 title 优先，desc/tag 加分）去重选品，取满 `DETAIL_TARGET=300`（受 `DETAIL_LIMIT=400` 硬上限约束）→ 生成 `category/*.html`（每类首屏 40 张）与 `p/*.html`（仅预渲染精选集，全量 22 万在库图仍运行时取数）→ **WO-155：从精选集取 12 张静态卡注入 `index.html`/`browse.html`/`rank.html` 的 `<!--SSG:GRID-->`（运行时 `gallery.js` 仍清空容器取数；无 JS 爬虫看到非空首屏）** → 重写 `sitemap.xml`（主页面 + 全部生成页）与 `image-sitemap.xml` → 同步收录台账 → CSS/JS 盖 `?v=` 令牌（`detail-set.js` 故意不盖、保持常新）→ **产物门禁：列表页静态卡 ≥12 且全部指向在册详情页、类目页首屏非空，不过即中断构建（CI 阻断部署）**。
+拉取中台 sample/rank 接口（**WO-155 正常扩容**：每类按 `sort=download` 追加拉取 6 页，候选池 `PER_CATEGORY_FETCH=200`）→ 枚举真实分类码（`data/type-registry.json` 累计登记防抽样抖动）→ 按质量分级（有 title 优先，desc/tag 加分）去重选品，取满 `DETAIL_TARGET=300`（受 `DETAIL_LIMIT=400` 硬上限约束）→ 生成 `category/*.html`（每类首屏 40 张）与 `p/*.html`（仅预渲染精选集，全量 22 万在库图仍运行时取数）→ **WO-155：从精选集取 12 张静态卡注入 `index.html`/`browse.html`/`rank.html` 的 `<!--SSG:GRID-->`（运行时 `gallery.js` 仍清空容器取数；无 JS 爬虫看到非空首屏）** → 重写 `sitemap.xml`（主页面 + 全部生成页）与 `image-sitemap.xml` → 同步收录台账 → CSS/JS 盖**内容哈希** `?v=` 令牌（`assetContentHash(rel)` 取文件 sha256 hex 前 10 位；2026-12-09 起不再用日期戳，避免同日二次部署被 1 年 immutable 缓存命中旧版；`detail-set.js` 故意不盖、保持常新）→ **产物门禁：列表页静态卡 ≥12 且全部指向在册详情页、类目页首屏非空，不过即中断构建（CI 阻断部署）**。
 
 API 请求带有限重试 + 退避；网关抖动导致部分/整体失败时，沿用仓库上次的 sitemap 与已生成页、只增不删，不再把已收录 URL 抹掉。生成页为产物，需随仓库 commit（CI 部署前仍会重跑构建）。可抓性复核：`node scripts/index-observation.js`（默认站点 `https://img.fangkelianmeng.com`）。
 
@@ -135,15 +135,22 @@ php -S localhost:8080
 
 ## 部署
 
-参考 `deploy/nginx.conf`，将全部文件上传至服务器 `/www/wwwroot/img.fangkelianmeng.com`（push `main` 由 self-hosted runner 自动同步），域名 `img.fangkelianmeng.com` 指向该目录即可。
+参考 `deploy/nginx.conf`，将全部文件上传至服务器 `/www/wwwroot/img.fangkelianmeng.com`（push `main` 由 self-hosted runner 自动同步），域名 `img.fangkelianmeng.com` 指向该目录即可。CI 实跑顺序：`check-encoding` → 拉取 SEO enhance JSON（fail-soft）→ `scripts/build.js`（预渲染 + `?v=` 内容哈希）→ `scripts/apply-site-shell.js` + `--check`（页壳注入、共享资源文件名指纹）→ 同步 → 远端收尾两腿。
 
 ### 内容路由回退壳与远端收尾腿（WO-258）
 
 - `/p/<id>` 详情页下线后，同 URL **仍返回 200**（回退到 `p/_shell.html`），不产生 404 坏链：仓内参考档 `deploy/nginx-p-fallback.conf`，线上落位 `/www/server/panel/vhost/nginx/extension/img.fangkelianmeng.com/p-fallback.conf`。
-- CI 的 `tar` 同步是增量覆盖（只增不删），构建期 `build.js` 清退掉的旧详情页仍会残留在服务器上返回 200 ⇒ `deploy.yml` 在 sync 之后接两步收尾腿：① 幂等确保回退壳在位（线上已有则完全不动；缺失才备份落位 → `nginx -t` → reload → 复验 → 失败回滚）；② 以**线上 `sitemap.xml`** 为权威清单做差集，删除「磁盘有、清单无」且文件名命中 `^[0-9a-f]{32}[.]html$` 的页（删后抽样旧链须 200 + 壳标记，复跑差集为 0）。
+- CI 同步自 2026-12-09 起改为「本地 `tar czf` 打包 → `scp` → 远端 `tar xzf` 解包」（原 `tar cf - | ssh … tar xmf -` 在 39.107 → 60.205 的大流量 SSH 管道上反复挂起），**仍是增量覆盖、只增不删**：构建期 `build.js` 清退掉的旧详情页仍会残留在服务器上返回 200 ⇒ `deploy.yml` 在 sync 之后接两步收尾腿：① 幂等确保回退壳在位（线上已有则完全不动；缺失才备份落位 → `nginx -t` → reload → 复验 → 失败回滚）；② 以**线上 `sitemap.xml`** 为权威清单做差集，删除「磁盘有、清单无」且文件名命中 `^[0-9a-f]{32}[.]html$` 的页（删后抽样旧链须 200 + 壳标记，复跑差集为 0）。
 - 脚本事实源在 packages 单源：`packages/static-build-kit/src/remote-ensure-fallback.sh` + `remote-prune.sh`；回归用例 `packages/static-build-kit/test/remote-prune.test.sh`。
 - 诊断报告落站点根目录之外（`<站点根同级>/.prune-diag/`），成功即删、异常才保留，不经 HTTP 对外暴露。
 - 2026-11-17 生产实清理：删 259 个过期详情页，磁盘 122 = 清单 121 + 壳，二次差集 0，旧链抽样全 200 + 壳标记。
+
+### WO-400 生产读数与两处附带缺陷（2026-12-09）
+
+- **五项判据以现网读数闭合**：桌面 1440×900 连续 5 次 CLS 0.0003、平板 768×1024 连续 5 次 0.0316（阈值 0.10）；`/index.html` 301 到 `/`、`manifest.webmanifest` 200 + `Content-Type: application/manifest+json`；375×812 七页可见交互元素 <44px 计数 0；1440×900 与 375×812「列表 → 详情 → 返回」滚动偏差 0 px（≤1 屏）。
+- **线上 nginx 落位**：`/index.html` 301 与清单 MIME 由 `extension/img.fangkelianmeng.com/wo400-canonical.conf` 提供（`$request_uri` 只判外部直连 + `default_type application/manifest+json`）；`deploy/nginx.conf` 只是参考档。回滚 = 删片段 → `nginx -t` → reload。
+- **代码位置**：44×44 触控目标在 `assets/css/main.css` / `assets/css/gallery.css`；滚动恢复在 `assets/js/gallery.js` 的启动期 `history.state.gmFlow` 回放 + `scrollRestoration='manual'` + 双 rAF（整页返回不触发 `popstate`）；CSS/JS `?v=` 内容哈希在 `scripts/build.js`。`BUILD_VERSION` 现仅用于 `data-build`、台账日期与哈希计算失败时的回退。
+- **未闭合边界**：真机 iOS / Android 触控与 bfcache 未人工验收；跨机 SSH 通道限速属基础设施层；nginx 片段依赖宝塔 vhost `include extension/<域>/*.conf`，面板回写后须按参考档重建。逐项读数见 `knowledge/40-platform/治理/04-处置记录档案.md` 4.475 与 `knowledge/40-platform/治理/05-项目优化建议.md` §2.8 第二轮生产回读。
 
 ## 收录观测
 
