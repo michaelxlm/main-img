@@ -81,6 +81,8 @@ img { max-width: 100%; display: block; }
 .skip-link {
   position: absolute; left: 50%; top: 8px; z-index: var(--z-header);
   transform: translate(-50%, -160%);
+  /* WO-400：375×812 实测 106×42，补齐 44px 触控目标 */
+  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
   padding: 10px 18px; border-radius: var(--radius-sm);
   background: var(--accent-solid); color: #fff;
   font-size: 0.875rem; font-weight: 600;
@@ -117,7 +119,8 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 20px); }
 /* ---------------------------------- 按钮 ---------------------------------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 40px; padding: 0 20px; border: 1px solid transparent;
+  /* WO-400：375×812 实测 40px，统一 44px 触控目标 */
+  height: 44px; min-height: 44px; min-width: 44px; padding: 0 20px; border: 1px solid transparent;
   border-radius: var(--radius-sm); font-size: 0.9375rem; font-weight: 600;
   cursor: pointer; transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease, background var(--dur-fast) ease;
   white-space: nowrap;
@@ -151,7 +154,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 20px); }
   border-bottom: 1px solid var(--border);
 }
 .header-inner { display: flex; align-items: center; gap: 20px; height: var(--header-h); }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); font-weight: 700; }
 .brand:hover { color: var(--text); }
 .brand-mark {
   display: inline-flex; align-items: center; justify-content: center;
@@ -412,4 +415,18 @@ body[data-page="home"] .section { padding-top: 24px; padding-bottom: 24px; }
 @media (max-width: 600px) {
   .hero { padding-top: 32px; padding-bottom: 20px; }
   .section { padding-top: 32px; padding-bottom: 32px; }
+}
+
+/* WO-400：统一页脚（site-shell.css 注入，加载顺序在本文件之后）的文字链接补齐 44px 触控目标。
+   375×812 生产实测 46 个交互元素宽或高 <44px，其中 23 个为页脚 17~31px 的纯文字链接。
+   用 !important 覆盖后加载的共享样式；相关站点卡片 .ss-related li a 已是块状大目标，不在此列。 */
+.ss-footer .ss-all,
+.ss-footer .ss-brand-link,
+.ss-footer .ss-col ul a,
+.ss-footer .ss-contact a,
+.ss-footer .ss-bottom a {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
 }

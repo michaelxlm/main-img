@@ -1044,6 +1044,12 @@
      筛选态 + 重新取数」逻辑，保证向后兼容。 */
   var FLOW_HIST = 'gmFlow';
   var FLOW_VER = 1;
+  /* WO-400：整页返回时启动回放期间，flowSnapshot() 必须沿用快照里的 scrollY。
+     否则 syncBrowseUrl() 会在页面仍处于顶部时把历史条目里的滚动位置改写成 0。 */
+  var bootRestoreY = null;
+  function isValidFlowSnap(s) {
+    return !!(s && s.v === FLOW_VER && Array.isArray(s.items));
+  }
   function currentListUrl() {
     var page = doc.body && doc.body.getAttribute('data-page');
     if (page !== 'browse' && page !== 'home') return null;
@@ -1068,7 +1074,7 @@
       items: state.items,
       page: state.page,
       hasMore: state.hasMore,
-      scrollY: scrollPos(),
+      scrollY: bootRestoreY === null ? scrollPos() : bootRestoreY,
       filters: {
         mode: state.mode, type: state.type, size: state.size, aspect: state.aspect,
         color: state.color, sort: state.sort, keyword: state.keyword
@@ -1203,6 +1209,49 @@
 
     if (!grid) return;
 
+    /* WO-400：把原 popstate 的快照回放抽成共用函数。整页从详情返回时
+       history.state 仍带 gmFlow，但页面重新加载不会触发 popstate；启动时也必须
+       回放，否则列表回到顶部并重新从第 1 页取数（判据：返回滚动偏差 ≤1 屏）。 */
+    function restoreFlow(snap, isBoot) {
+      var f = snap.filters || {};
+      state.mode = f.mode || page;
+      state.type = f.type || '';
+      state.size = f.size || '';
+      state.aspect = f.aspect || '';
+      state.color = f.color || '';
+      state.sort = f.sort || '_add_time';
+      state.keyword = f.keyword || '';
+      state.items = snap.items;
+      state.page = snap.page || 1;
+      state.hasMore = !!snap.hasMore;
+      state.loading = false;
+      if (state.controller) { try { state.controller.abort(); } catch (er) {} state.controller = null; }
+      if (searchInput) searchInput.value = state.keyword || '';
+      activateCats(catContainer, state.type);
+      activateSize(sizeContainer, state.size);
+      activateAspect(aspectContainer, state.aspect);
+      activateColor(colorContainer, state.color);
+      applyColorAvailability(colorContainer);
+      if (sortEl) sortEl.value = state.sort || '_add_time';
+      hideState(stateEl);
+      if (moreBtn) moreBtn.hidden = !state.hasMore;
+      renderItems(grid, applyClientFilters(state.items), false);
+      if (snap.scrollY) {
+        bootRestoreY = snap.scrollY;
+        global.requestAnimationFrame(function () {
+          global.scrollTo(0, snap.scrollY);
+          // 图片按固有宽高落位后再校正一次，避免首帧文档高度不足把滚动截断
+          global.requestAnimationFrame(function () {
+            global.scrollTo(0, snap.scrollY);
+            bootRestoreY = null;
+          });
+        });
+      } else {
+        bootRestoreY = null;
+      }
+      if (global.Tracker) global.Tracker.track('history_restore', { mode: state.mode, count: state.items.length, boot: !!isBoot });
+    }
+
     // 搜索
     initSearch(searchForm, searchInput, historyEl, hotEl);
 
@@ -1326,7 +1375,16 @@
     activateColor(colorContainer, state.color);
     applyColorAvailability(colorContainer);
 
-    loadImages(grid, stateEl, moreBtn, false);
+    // WO-400：整页从详情返回时 history.state 仍有瀑布流快照，但不会触发 popstate。
+    // 有快照直接回放（数据 / 分页 / 筛选 / 滚动位置），无快照才走首次取数。
+    var bootSnap = (page === 'home' || page === 'browse')
+      ? (global.history.state && global.history.state[FLOW_HIST]) : null;
+    if (isValidFlowSnap(bootSnap)) {
+      try { if ('scrollRestoration' in global.history) global.history.scrollRestoration = 'manual'; } catch (e) {}
+      restoreFlow(bootSnap, true);
+    } else {
+      loadImages(grid, stateEl, moreBtn, false);
+    }
 
     // 尺寸 chip 初始激活（按 URL 回显）+ 重置 / 随机一张按钮
     activateSize(sizeContainer, state.size);
@@ -1367,35 +1425,9 @@
       global.addEventListener('scroll', onScrollStamp, { passive: true });
       global.addEventListener('popstate', function (e) {
         var snap = e && e.state && e.state[FLOW_HIST];
-        if (snap && snap.v === FLOW_VER && Array.isArray(snap.items)) {
+        if (isValidFlowSnap(snap)) {
           // WO-262：直接回放已加载的瀑布流，保留加载深度与滚动位置，不重新取数、不闪骨架。
-          var f = snap.filters || {};
-          state.mode = f.mode || page;
-          state.type = f.type || '';
-          state.size = f.size || '';
-          state.aspect = f.aspect || '';
-          state.color = f.color || '';
-          state.sort = f.sort || '_add_time';
-          state.keyword = f.keyword || '';
-          state.items = snap.items;
-          state.page = snap.page || 1;
-          state.hasMore = !!snap.hasMore;
-          state.loading = false;
-          if (state.controller) { try { state.controller.abort(); } catch (er) {} state.controller = null; }
-          if (searchInput) searchInput.value = state.keyword || '';
-          activateCats(catContainer, state.type);
-          activateSize(sizeContainer, state.size);
-          activateAspect(aspectContainer, state.aspect);
-          activateColor(colorContainer, state.color);
-          applyColorAvailability(colorContainer);
-          if (sortEl) sortEl.value = state.sort || '_add_time';
-          hideState(stateEl);
-          if (moreBtn) moreBtn.hidden = !state.hasMore;
-          renderItems(grid, applyClientFilters(state.items), false);
-          if (snap.scrollY) {
-            global.requestAnimationFrame(function () { global.scrollTo(0, snap.scrollY); });
-          }
-          if (global.Tracker) global.Tracker.track('history_restore', { mode: state.mode, count: state.items.length });
+          restoreFlow(snap, false);
           return;
         }
         // 回退：无快照的历史条目 / 外部深链 —— 按 URL 参数恢复筛选态并重新取数（原逻辑）。
