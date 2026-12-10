@@ -77,6 +77,13 @@ jobs:
           [ -x "$NODE" ] || NODE=node
           $NODE scripts/apply-site-shell.js
           $NODE scripts/apply-site-shell.js --check
+      - name: First-screen script gate (WO-369 defer)
+        shell: bash
+        run: |
+          # 首屏脚本非阻塞门禁：全站外链 <script src> 必须 defer/async/module，同步阻塞即中断部署
+          NODE=/www/server/nodejs/v20.18.3/bin/node
+          [ -x "$NODE" ] || NODE=node
+          $NODE scripts/check-defer.js
       - name: Sync to /www/wwwroot/img.fangkelianmeng.com
         shell: bash
         run: |

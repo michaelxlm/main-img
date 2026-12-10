@@ -5,7 +5,7 @@
   "description": "小满美图 · 零依赖纯静态图片站（build.js 生成 sitemap 与精选页，产物禁手改）。",
   "scripts": {
     "build": "node scripts/build.js",
-    "check": "node scripts/check-encoding.js && node scripts/check-wcag.js",
+    "check": "node scripts/check-encoding.js && node scripts/check-defer.js && node scripts/check-wcag.js",
     "test": "node --test test/*.test.js && npm run check",
     "index:observation": "node scripts/index-observation.js"
   },
