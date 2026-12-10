@@ -535,10 +535,12 @@
     });
   }
 
-  function showState(el, msg) {
+  function showState(el, msg, kind) {
     if (!el) return;
     el.textContent = msg;
     el.hidden = false;
+    el.classList.add('ui-state');
+    el.dataset.state = kind || 'empty';
   }
   function hideState(el) {
     if (!el) return;
@@ -728,7 +730,7 @@
       state.hasMore = true;
     } else {
       // 追加时在底部显示加载提示
-      showState(stateEl, '加载中…');
+      showState(stateEl, '加载中…', 'loading');
     }
 
     // 取消上一次请求
@@ -819,7 +821,7 @@
           return;
         }
         console.error('[gallery] loadImages error:', err);
-        showState(stateEl, '加载失败，请稍后重试');
+        showState(stateEl, '加载失败，请稍后重试', 'error');
       })
       .finally(function () {
         state.loading = false;
