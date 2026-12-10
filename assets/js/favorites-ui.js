@@ -35,7 +35,7 @@
 
     var fileInput = $('gmFavImportFile');
     var previewBtn = $('gmFavPreview');
-    var confirmBtn = $('gmFavImportConfirm');
+    var confirmBtn = $('gmFavImportConfirm'); if (confirmBtn) confirmBtn.classList.add('ui-btn');
     var modeEl = $('gmFavImportMode');
     var pendingText = '';
     var preview = null;

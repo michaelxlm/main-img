@@ -704,8 +704,9 @@
     counter.textContent = (lightboxIdx + 1) + ' / ' + state.items.length;
     favBtn.classList.toggle('is-on', isFavorited(item._id));
     // 禁用前后按钮
-    $('.gm-lightbox-prev', lightboxEl).disabled = lightboxIdx <= 0;
-    $('.gm-lightbox-next', lightboxEl).disabled = lightboxIdx >= state.items.length - 1;
+    var _lp = $('.gm-lightbox-prev', lightboxEl), _ln = $('.gm-lightbox-next', lightboxEl);
+    if (_lp) { _lp.classList.add('ui-btn'); _lp.disabled = lightboxIdx <= 0; }
+    if (_ln) { _ln.classList.add('ui-btn'); _ln.disabled = lightboxIdx >= state.items.length - 1; }
     // 预加载相邻大图，左右切换不再白屏等待
     [-1, 1].forEach(function (d) {
       var near = state.items[lightboxIdx + d];
