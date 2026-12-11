@@ -309,14 +309,7 @@
 .gm-lightbox-detail:hover, .gm-lightbox-palette:hover { background: rgba(255,255,255,.3); color: #fff; }
 
 /* ---------------------------------- 统计数字 ---------------------------------- */
-.gm-stats {
-  display: flex; flex-wrap: wrap; gap: var(--space-5, 24px);
-  padding: 14px 18px; border: 1px solid var(--border);
-  border-radius: var(--radius); background: var(--surface); margin-bottom: var(--space-5, 24px);
-}
 .gm-stat { text-align: center; }
-.gm-stat-value { font-size: 1.375rem; font-weight: 800; color: var(--accent); }
-.gm-stat-label { color: var(--text-soft); font-size: 0.8125rem; }
 
 /* ---------------------------------- 回到顶部 ---------------------------------- */
 .gm-back-top {
@@ -370,7 +363,6 @@ details.faq .faq-body { padding: 0 var(--space-4, 16px) var(--space-3, 12px); co
 /* ---------------------------------- 卡片网格（分类页用） ---------------------------------- */
 .grid { display: grid; gap: var(--space-4, 16px); }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .card {
   display: block; padding: 20px; border: 1px solid var(--border);
   border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm);
