@@ -312,9 +312,10 @@
 .gm-stat { text-align: center; }
 
 /* ---------------------------------- 回到顶部 ---------------------------------- */
+/* 右下角落位与尺寸走 --float-* 令牌（tokens.css 分发）；--float-bottom 已含 env(safe-area-inset-bottom) */
 .gm-back-top {
-  position: fixed; right: 18px; bottom: 22px; z-index: 50;
-  width: 42px; height: 42px; border: 1px solid var(--border-strong);
+  position: fixed; right: var(--float-inset, 24px); bottom: var(--float-bottom, calc(24px + env(safe-area-inset-bottom, 0px))); z-index: 50;
+  width: var(--float-size, 44px); height: var(--float-size, 44px); border: 1px solid var(--border-strong);
   border-radius: var(--radius-full); background: var(--surface); color: var(--text);
   font-size: 1.125rem; cursor: pointer; box-shadow: var(--shadow);
   transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
