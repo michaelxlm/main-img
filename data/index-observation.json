@@ -1,7 +1,7 @@
 {
   "_note": "收录观测台账（WO-98）：URL 与 main-img/sitemap.xml 保持一致；本台账只记技术可抓性。sitemap.xml 已提交，按知识库 D-index-backfill（2026-10-22）不人工回填 submitted_at / indexed。indexed 取值：unknown 未核对（默认）/ yes 已收录 / no 未收录 / dropped 收录后掉出。",
   "site": "https://img.fangkelianmeng.com",
-  "updated": "2026-11-30",
+  "updated": "2026-12-12",
   "platforms": [
     "baidu",
     "google"
@@ -3611,6 +3611,466 @@
       "url": "https://img.fangkelianmeng.com/p/b013194767e951de0031b9444017bc42.html",
       "lang": "zh",
       "type": "image",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/index.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-2.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-3.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-4.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-5.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-6.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-7.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-8.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-9.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-10.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/solar-term-11.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-2.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-3.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-4.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-5.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-6.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-7.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-8.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-9.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-10.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-11.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-12.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-13.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-14.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-15.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-16.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-17.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-18.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-19.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-20.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-21.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-22.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-23.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-24.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-25.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-26.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-27.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-28.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-29.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-30.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-31.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-32.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-33.html",
+      "lang": "zh",
+      "type": "page",
+      "http_status": "",
+      "in_sitemap": true,
+      "indexed": "unknown",
+      "checked_at": "",
+      "submitted_at": ""
+    },
+    {
+      "url": "https://img.fangkelianmeng.com/scene/mood-34.html",
+      "lang": "zh",
+      "type": "page",
       "http_status": "",
       "in_sitemap": true,
       "indexed": "unknown",

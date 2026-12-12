@@ -183,7 +183,7 @@
   position: absolute; top: 8px; left: 8px; z-index: 2;
   min-width: 28px; height: 28px; padding: 0 7px; border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
-  background: rgba(0,0,0,.55); color: #fff; font-size: 0.8125rem; font-weight: 800;
+  background: rgba(0,0,0,.55); color: #fff; font-size: 0.8125rem; font-weight: 700;
   pointer-events: none;
 }
 .gm-rank-badge.is-top1 { background: linear-gradient(135deg, #f6c945, #d99a1b); color: #3b2b00; }
