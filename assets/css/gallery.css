@@ -5,8 +5,8 @@
 
 /* ---------------------------------- 统一筛选面板 ---------------------------------- */
 .gm-filter {
-  display: flex; flex-direction: column; gap: 10px;
-  margin-bottom: 14px; padding: var(--space-3, 12px) 14px;
+  display: flex; flex-direction: column; gap: 12px;
+  margin-bottom: 14px; padding: var(--space-3, 12px) 16px;
   border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
   background: var(--surface);
 }
@@ -52,7 +52,7 @@
 .gm-search button:hover { background: var(--accent-solid-hover); }
 
 /* ---------------------------------- 分类 chip 行 ---------------------------------- */
-.gm-cats { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin: 0 0 10px; }
+.gm-cats { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin: 0 0 12px; }
 .gm-cat-chip {
   display: inline-flex; align-items: center; gap: 6px;
   /* 触控目标 ≥44px（审计 T5/main-img chips 提档） */
@@ -66,11 +66,11 @@
 
 /* 多维 facet：维度标签 + 可叠加的大小/画质 chips（复用分类 chip 视觉） */
 .gm-facet-label { margin: 6px 0 var(--space-2, 8px); font-size: 0.8125rem; font-weight: var(--weight-bold, 700); color: var(--text-muted); letter-spacing: 0.02em; }
-.gm-facet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin: 0 0 10px; }
+.gm-facet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin: 0 0 12px; }
 .gm-facet .gm-facet-label { margin: 0 var(--space-1, 4px) 0 0; }
 .gm-size-chip {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 9px 14px; min-width: 44px; min-height: 44px; border: 1px solid var(--border-strong);
+  padding: 9px 16px; min-width: 44px; min-height: 44px; border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill); background: var(--surface); color: var(--text);
   font-family: inherit; font-size: 0.875rem; font-weight: var(--weight-semibold, 600); cursor: pointer;
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, background var(--dur-fast) ease;
@@ -85,7 +85,7 @@
   border-color: var(--border-strong); color: var(--text-muted); background: var(--surface);
 }
 /* WO-400：375×812 实测 36~40px，重置/随机/排序统一 44px 触控目标 */
-.gm-reset { padding: var(--space-2, 8px) 14px; min-height: 44px; font-size: 0.875rem; }
+.gm-reset { padding: var(--space-2, 8px) 16px; min-height: 44px; font-size: 0.875rem; }
 
 /* WO-187 高级筛选：设备尺寸预设分行、主色调数据缺失说明、面板内重置、随机一张 */
 .gm-facet-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); width: 100%; }
@@ -93,7 +93,7 @@
 .gm-color-note { font-size: 0.75rem; color: var(--text-muted); }
 .gm-color-note[hidden] { display: none; }
 .gm-adv-actions { display: flex; justify-content: flex-end; margin: 2px 0 var(--space-1, 4px); }
-.gm-random { padding: var(--space-2, 8px) 14px; min-height: 44px; font-size: 0.875rem; }
+.gm-random { padding: var(--space-2, 8px) 16px; min-height: 44px; font-size: 0.875rem; }
 
 /* ---------------------------------- 工具栏 ---------------------------------- */
 .gm-toolbar {
@@ -102,7 +102,7 @@
 }
 .gm-sort { display: inline-flex; align-items: center; gap: var(--space-2, 8px); color: var(--text-muted); font-size: 0.875rem; }
 .gm-sort select {
-  height: 44px; min-height: 44px; min-width: 44px; padding: 0 10px; border: 1px solid var(--border-strong);
+  height: 44px; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
   font-family: inherit; font-size: 0.875rem; cursor: pointer;
 }
@@ -110,7 +110,7 @@
 /* ---------------------------------- 瀑布流图片网格 ---------------------------------- */
 .gm-grid {
   columns: 5;
-  column-gap: 14px;
+  column-gap: 16px;
 }
 /* WO-394：运行时卡片外层 wrapper 包住 <a class=gm-card> 与兄弟操作区，避免 a 内嵌交互元素。
    SSG 静态卡仍是裸 <a class=gm-card>，两套共用卡片视觉。 */
@@ -133,9 +133,7 @@
   break-inside: avoid;
 }
 @media (hover: hover) {
-  .gm-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--border-strong); }
-  /* 卡片上浮 + 图内轻缩放：图站的标准 hover 反馈（overflow hidden 裁掉溢出） */
-  .gm-card:hover img { transform: scale(1.03); }
+  .gm-card:hover { box-shadow: var(--shadow-lg); border-color: var(--border-strong); }
 }
 .gm-card img {
   width: 100%; height: auto; display: block;
@@ -158,7 +156,7 @@
 /* 图片信息叠加层 */
 .gm-overlay {
   position: absolute; left: 0; right: 0; bottom: 0;
-  padding: var(--space-6, 32px) var(--space-3, 12px) 10px;
+  padding: var(--space-6, 32px) var(--space-3, 12px) 12px;
   background: linear-gradient(transparent, rgba(0,0,0,.55));
   color: #fff; opacity: 0; transition: opacity var(--dur-base) ease;
 }
@@ -173,10 +171,10 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   overflow: hidden; font-size: 0.875rem; font-weight: var(--weight-semibold, 600); line-height: 1.4;
 }
-.gm-overlay-meta { display: flex; gap: 10px; margin-top: var(--space-1, 4px); font-size: 0.75rem; opacity: .8; }
+.gm-overlay-meta { display: flex; gap: 12px; margin-top: var(--space-1, 4px); font-size: 0.75rem; opacity: .8; }
 
 /* 热度角标（浏览/点赞/下载） */
-.gm-pops { display: flex; gap: 10px; margin-top: 5px; font-size: 0.75rem; opacity: .9; }
+.gm-pops { display: flex; gap: 12px; margin-top: 5px; font-size: 0.75rem; opacity: .9; }
 
 /* 排行榜位序号徽章：左上角，前 3 名金银铜 */
 .gm-rank-badge {
@@ -216,7 +214,7 @@
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   transition: background var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
-.gm-action-btn:hover { background: rgba(0,0,0,.7); transform: scale(1.1); }
+.gm-action-btn:hover { background: rgba(0,0,0,.7); }
 .gm-action-btn.is-on { background: var(--accent-solid); }
 
 /* 卡片入场渐入（首屏前 15 张由 JS 逐个加 delay；追加批次加 gm-noanim 不参与动画） */
@@ -233,7 +231,7 @@
   margin-bottom: 14px;
 }
 .gm-sk-img { width: 100%; background: var(--surface-2); }
-.gm-sk-line { height: 14px; margin: 10px var(--space-3, 12px); border-radius: var(--radius-sm); background: var(--surface-2); }
+.gm-sk-line { height: 14px; margin: 12px var(--space-3, 12px); border-radius: var(--radius-sm); background: var(--surface-2); }
 .gm-sk-line.is-short { width: 55%; height: 12px; }
 .gm-skeleton .gm-sk-img,
 .gm-skeleton .gm-sk-line { animation: gm-sk-shimmer 1.2s ease-in-out infinite; }
@@ -272,7 +270,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   transition: background var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
-.gm-lightbox-fav:hover { background: rgba(255,255,255,.3); transform: scale(1.08); }
+.gm-lightbox-fav:hover { background: rgba(255,255,255,.3); }
 .gm-lightbox-fav.is-on { background: var(--accent-solid); }
 .gm-lightbox-info h3 { font-size: 1.0625rem; font-weight: var(--weight-semibold, 600); margin-bottom: var(--space-1, 4px); }
 .gm-lightbox-info p { color: rgba(255,255,255,.7); font-size: 0.8125rem; }
@@ -295,14 +293,14 @@
 .gm-lightbox-actions { margin-top: 10px; display: flex; align-items: center; gap: var(--space-2, 8px); }
 .gm-lightbox-dl {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: var(--space-2, 8px) 18px; border-radius: var(--radius-sm);
+  padding: var(--space-2, 8px) 20px; border-radius: var(--radius-sm);
   background: var(--accent-solid); color: #fff; font-size: 0.875rem;
   font-weight: var(--weight-semibold, 600); text-decoration: none; border: 0; cursor: pointer;
 }
 .gm-lightbox-dl:hover { background: var(--accent-solid-hover); color: #fff; }
 .gm-lightbox-detail, .gm-lightbox-palette {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: var(--space-2, 8px) 18px; border-radius: var(--radius-sm);
+  padding: var(--space-2, 8px) 20px; border-radius: var(--radius-sm);
   background: rgba(255,255,255,.15); color: #fff; font-size: 0.875rem;
   font-weight: var(--weight-semibold, 600); text-decoration: none; border: 0;
 }
@@ -321,7 +319,7 @@
   transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
 .gm-back-top[hidden] { display: none; }
-.gm-back-top:hover { transform: translateY(-2px); border-color: var(--accent); color: var(--accent); }
+.gm-back-top:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ---------------------------------- 搜索历史 chip ---------------------------------- */
 .gm-his { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }
@@ -332,7 +330,7 @@
   background: transparent; color: var(--text-muted); text-decoration: none;
   /* 触控目标 ≥44px（审计 T5/main-img 实测 29px） */
   display: inline-flex; align-items: center; min-height: 44px;
-  padding: 0 14px; font-size: 0.8125rem; cursor: pointer; font-family: inherit;
+  padding: 0 16px; font-size: 0.8125rem; cursor: pointer; font-family: inherit;
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .gm-his-chip:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
@@ -341,7 +339,6 @@
 .cta-band {
   padding: 20px 0;
   background:
-    radial-gradient(680px 260px at 18% -10%, var(--accent-soft), transparent 62%),
     linear-gradient(180deg, var(--surface), var(--surface-2));
   color: var(--text); text-align: center;
   border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
@@ -369,7 +366,7 @@ details.faq .faq-body { padding: 0 var(--space-4, 16px) var(--space-3, 12px); co
   border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm);
   transition: transform var(--dur-base) ease, box-shadow var(--dur-base) ease, border-color var(--dur-base) ease;
 }
-.card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--border-strong); }
+.card:hover { box-shadow: var(--shadow); border-color: var(--border-strong); }
 .card-icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; margin-bottom: 10px; border-radius: var(--radius-sm);
@@ -380,7 +377,7 @@ details.faq .faq-body { padding: 0 var(--space-4, 16px) var(--space-3, 12px); co
 .card-link { display: inline-flex; align-items: center; gap: var(--space-1, 4px); margin-top: var(--space-3, 12px); font-size: 0.875rem; font-weight: var(--weight-semibold, 600); }
 
 /* ---------------------------------- 收藏迁移与命名合集 ---------------------------------- */
-.gm-favorite-tools { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+.gm-favorite-tools { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
 .gm-transfer-panel, .gm-collection-panel {
   padding: 20px; border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--surface); box-shadow: var(--shadow-sm);
@@ -394,12 +391,12 @@ details.faq .faq-body { padding: 0 var(--space-4, 16px) var(--space-3, 12px); co
 .gm-file-label { cursor: pointer; }
 .gm-transfer-panel:focus-within, .gm-collection-panel:focus-within { border-color: var(--accent); }
 .gm-transfer-status { min-height: 2.8em; margin-top: 14px; color: var(--text-muted); font-size: 0.875rem; }
-.gm-collection-create { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gm-collection-create { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .gm-collection-create label { width: 100%; color: var(--text-muted); font-size: 0.875rem; }
 .gm-collection-create input { flex: 1; min-width: 160px; }
-.gm-collection-list { display: grid; gap: 10px; margin-top: var(--space-4, 16px); }
+.gm-collection-list { display: grid; gap: 12px; margin-top: var(--space-4, 16px); }
 .gm-collection-row {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   padding: var(--space-3, 12px); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-soft);
 }
 .gm-collection-actions { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); }
@@ -416,7 +413,7 @@ details.faq .faq-body { padding: 0 var(--space-4, 16px) var(--space-3, 12px); co
 /* 瀑布流内嵌广告位 */
 .gm-ad-inline {
   break-inside: avoid;
-  margin: 14px 0;
+  margin: 16px 0;
   min-height: 90px;
   display: flex;
   align-items: center;
@@ -425,7 +422,7 @@ details.faq .faq-body { padding: 0 var(--space-4, 16px) var(--space-3, 12px); co
 .gm-ad-inline .ad-slot { width: 100%; }
 
 @media (max-width: 720px) {
-  .gm-grid { columns: 2; column-gap: 10px; }
+  .gm-grid { columns: 2; column-gap: 12px; }
   .gm-card { margin-bottom: 10px; }
   .gm-toolbar { flex-direction: column; align-items: stretch; }
   .gm-search { width: 100%; }
@@ -442,7 +439,5 @@ details.faq .faq-body { padding: 0 var(--space-4, 16px) var(--space-3, 12px); co
 }
 @media (prefers-reduced-motion: reduce) {
   .gm-skeleton .gm-sk-img, .gm-skeleton .gm-sk-line { animation: none; }
-  .gm-card, .gm-card:hover { transform: none; }
-  .gm-card img, .gm-card:hover img { transform: none; }
   .gm-card { animation: none; }
 }
