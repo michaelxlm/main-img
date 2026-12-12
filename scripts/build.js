@@ -21,25 +21,15 @@ const crypto = require('crypto');
 // 白名单不许在 build.js 里再抄一份——历史上「双清单漂移」踩过两次。
 const GmRelay = require('../assets/js/relay.js');
 const { CONTACT_EMAIL } = require('./site-shell-registry');
+const { readSeoEnhanceLd } = require('./seo-enhance');
 
 const ROOT = path.resolve(__dirname, '..');
-// M4 方案A（WO-227~230）：构建期读取中台下发的已采纳 SEO 增强建议（优先 sites['main-img']，缺失回退 sites['*']）。
-// fail-soft：文件缺失/坏 JSON 返回空串，不阻断构建（与本站 API 不可达降级同口径）。
-function readSeoEnhanceLd() {
-  try {
-    const full = path.join(ROOT, 'data', 'seo-enhance.json');
-    if (!fs.existsSync(full)) return '';
-    const json = JSON.parse(fs.readFileSync(full, 'utf8'));
-    const site = (json && json.sites && json.sites['main-img']) || (json && json.sites && json.sites['*']);
-    if (!site || !Array.isArray(site.ld)) return '';
-    return site.ld.map(function (o) {
-      return '<script type="application/ld+json">\n' + JSON.stringify(o).replace(/</g, '\\u003c') + '\n</script>';
-    }).filter(Boolean).join('\n');
-  } catch (e) {
-    return '';
-  }
-}
-const SEO_ENHANCE_LD_HTML = readSeoEnhanceLd();
+// M4 方案A（WO-227~230）：构建期读取中台下发的已采纳 SEO 增强建议。
+// WO-443：只认 sites['main-img']，不回退通用 sites['*']（287 条无目标 URL 的 Article
+// 会把每页撑到 232 KB 并误标文章），与 coupon/scripts/build.js 同一边界口径。
+const SEO_ENHANCE_LD_HTML = readSeoEnhanceLd(ROOT, 'main-img').map(function (o) {
+  return '<script type="application/ld+json">\n' + JSON.stringify(o).replace(/</g, '\\u003c') + '\n</script>';
+}).filter(Boolean).join('\n');
 
 // 可用 MAIN_IMG_API_BASE / MAIN_IMG_API_ATTEMPTS 离线复演 API 降级路径（默认不变）
 const API_BASE = process.env.MAIN_IMG_API_BASE || 'https://api.xuyiheng.com/api/v1/front/antucao/image';
