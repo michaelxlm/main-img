@@ -397,7 +397,7 @@ async function main() {
   console.log(reportText);
   let saveReportSync = () => {};
   try { ({ saveReportSync } = require('../../main-api/scripts/lib/report-sync')); } catch (e) { console.log('[report-store] 跨仓模块不可达，仅控制台展示'); }
-  saveReportSync({
+  const savedReport = saveReportSync({
     type: 'index-observation', source: '<site>/scripts/index-observation.js', repo: path.basename(ROOT),
     summary: `收录观测：HTTP 200 ${ok.length} / 异常 ${bad.length} / 不在 sitemap ${notInSitemap.length}`,
     data: { site: data.site, date, ok: ok.length, bad: bad.length, notInSitemap: notInSitemap.length,
@@ -415,7 +415,7 @@ async function main() {
   console.log(' HTTP 200：' + ok.length + ' / 异常：' + bad.length +
     ' / 不在 sitemap：' + notInSitemap.length);
   console.log(' 收录状态：不人工回填（D-index-backfill）· 台账 unknown ' + unknownIndex.length + ' / 历史已确认 ' + indexedYes.length);
-  console.log(' 报告：已落 reportRecords + 上方控制台展示（不再生成 reports/*.md）');
+  console.log(` 报告：${savedReport && savedReport.applied ? "已落 reportRecords" : "DRY-RUN 未落库（加 --apply 才写）"} + 上方控制台展示（不再生成 reports/*.md）`);
   console.log(WRITE ? ' 已回写 data/index-observation.json' : ' 本次未回写（--no-write）');
   console.log('===============================================');
 }
