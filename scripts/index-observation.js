@@ -392,9 +392,17 @@ async function main() {
   lines.push('3. 英文页额外确认 GSC「国际定位」报告里 hreflang 无冲突（中英互指 + x-default）');
   lines.push('');
 
-  if (!fs.existsSync(REPORT_DIR)) fs.mkdirSync(REPORT_DIR);
-  const reportPath = path.join(REPORT_DIR, 'index-observation-' + date + '.md');
-  fs.writeFileSync(reportPath, lines.join('\n'));
+  // 报告类数据统一落库 + 控制台展示，不再生成 reports/*.md 文件（16 · 4.551）
+  const reportText = lines.join('\n');
+  console.log(reportText);
+  let saveReportSync = () => {};
+  try { ({ saveReportSync } = require('../../main-api/scripts/lib/report-sync')); } catch (e) { console.log('[report-store] 跨仓模块不可达，仅控制台展示'); }
+  saveReportSync({
+    type: 'index-observation', source: '<site>/scripts/index-observation.js', repo: path.basename(ROOT),
+    summary: `收录观测：HTTP 200 ${ok.length} / 异常 ${bad.length} / 不在 sitemap ${notInSitemap.length}`,
+    data: { site: data.site, date, ok: ok.length, bad: bad.length, notInSitemap: notInSitemap.length,
+      unknownIndex: unknownIndex.length, indexedYes: indexedYes.length, entries }, text: reportText,
+  });
 
   if (WRITE) {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR);
@@ -407,7 +415,7 @@ async function main() {
   console.log(' HTTP 200：' + ok.length + ' / 异常：' + bad.length +
     ' / 不在 sitemap：' + notInSitemap.length);
   console.log(' 收录状态：不人工回填（D-index-backfill）· 台账 unknown ' + unknownIndex.length + ' / 历史已确认 ' + indexedYes.length);
-  console.log(' 报告：' + path.relative(ROOT, reportPath));
+  console.log(' 报告：已落 reportRecords + 上方控制台展示（不再生成 reports/*.md）');
   console.log(WRITE ? ' 已回写 data/index-observation.json' : ' 本次未回写（--no-write）');
   console.log('===============================================');
 }
