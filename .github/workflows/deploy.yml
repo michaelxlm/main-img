@@ -96,11 +96,19 @@ jobs:
           # 传输量从数 MB 降到约 800KB，实测 21s 完成；仍保持增量覆盖、不删远端多余文件。
           PKG=/tmp/main-img-deploy.tgz
           HOST=root@60.205.214.88
-          KEY="-i /root/.ssh/id_rsa -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=15"
+          KEY="-i /root/.ssh/id_rsa -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=15 -o ServerAliveCountMax=3"
           tar czf "$PKG" --exclude=.git --exclude=.github --exclude=.user.ini --exclude=.workbuddy --exclude=deploy --exclude=node_modules --exclude=package-lock.json .
-          scp $KEY "$PKG" "$HOST:/tmp/main-img-deploy.tgz"
+          timeout 180s scp $KEY "$PKG" "$HOST:/tmp/main-img-deploy.tgz"
           ssh $KEY "$HOST" 'mkdir -p /www/wwwroot/img.fangkelianmeng.com ; cd /www/wwwroot/img.fangkelianmeng.com ; tar xzf /tmp/main-img-deploy.tgz ; rm -f /tmp/main-img-deploy.tgz'
           rm -f "$PKG"
+      - name: Cleanup deploy package on any outcome
+        if: always()
+        shell: bash
+        run: |
+          # scp / ssh 失败或超时时上面的 rm 不会执行，这里兜底清理本地与远端临时包，避免反复失败积累垃圾。
+          rm -f /tmp/main-img-deploy.tgz
+          ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=10 \
+            root@60.205.214.88 'rm -f /tmp/main-img-deploy.tgz' || true
       - name: Ensure /p/ 200 fallback (nginx, idempotent)
         shell: bash
         run: |
@@ -110,9 +118,11 @@ jobs:
           SRC="$TOP/packages/static-build-kit/src"
           HOST=root@60.205.214.88
           KEY="-i /root/.ssh/id_rsa -o StrictHostKeyChecking=accept-new"
-          scp $KEY "$SRC/remote-ensure-fallback.sh" "$HOST:/tmp/remote-ensure-fallback.sh"
+          # 远端脚本路径按 run 唯一：三站共用 60.205，固定 /tmp 名会在 scp 截断与 bash 读取间竞态。
+          FB_SH="/tmp/remote-ensure-fallback-$GITHUB_RUN_ID.sh"
+          scp $KEY "$SRC/remote-ensure-fallback.sh" "$HOST:$FB_SH"
           scp $KEY deploy/nginx-p-fallback.conf "$HOST:/tmp/p-fallback.conf"
-          ssh $KEY "$HOST" 'FALLBACK_DIRS=p FALLBACK_CONF=/tmp/p-fallback.conf FALLBACK_EXT_DIR=/www/server/panel/vhost/nginx/extension/img.fangkelianmeng.com FALLBACK_HOST=img.fangkelianmeng.com bash /tmp/remote-ensure-fallback.sh'
+          ssh $KEY "$HOST" "FALLBACK_DIRS='p' FALLBACK_CONF='/tmp/p-fallback.conf' FALLBACK_EXT_DIR='/www/server/panel/vhost/nginx/extension/img.fangkelianmeng.com' FALLBACK_HOST='img.fangkelianmeng.com' bash $FB_SH; rc=\$?; rm -f $FB_SH; exit \$rc"
       - name: Remote prune (authoritative sitemap diff)
         shell: bash
         run: |
@@ -122,5 +132,6 @@ jobs:
           SRC="$TOP/packages/static-build-kit/src"
           HOST=root@60.205.214.88
           KEY="-i /root/.ssh/id_rsa -o StrictHostKeyChecking=accept-new"
-          scp $KEY "$SRC/remote-prune.sh" "$HOST:/tmp/remote-prune.sh"
-          ssh $KEY "$HOST" 'PRUNE_ROOT=/www/wwwroot/img.fangkelianmeng.com PRUNE_DIRS=p PRUNE_PATTERN="^[0-9a-f]{32}[.]html$" PRUNE_HOST=img.fangkelianmeng.com bash /tmp/remote-prune.sh'
+          PRUNE_SH="/tmp/remote-prune-$GITHUB_RUN_ID.sh"
+          scp $KEY "$SRC/remote-prune.sh" "$HOST:$PRUNE_SH"
+          ssh $KEY "$HOST" "PRUNE_ROOT='/www/wwwroot/img.fangkelianmeng.com' PRUNE_DIRS='p' PRUNE_PATTERN='^[0-9a-f]{32}[.]html\$' PRUNE_HOST='img.fangkelianmeng.com' bash $PRUNE_SH; rc=\$?; rm -f $PRUNE_SH; exit \$rc"
