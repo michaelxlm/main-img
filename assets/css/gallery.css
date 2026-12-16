@@ -137,6 +137,9 @@
 }
 .gm-card img {
   width: 100%; height: auto; display: block;
+  /* 声明的 aspect-ratio 与实际拉取的缩略图比例可能不同，fill 会把图横向拉伸约 11%；
+     cover 让图片裁切而非变形，保持原图比例。 */
+  object-fit: cover;
   border-radius: var(--radius) var(--radius) 0 0;
   background: var(--surface-2);
   transition: opacity var(--dur-slow) ease, transform var(--dur-slow) ease;

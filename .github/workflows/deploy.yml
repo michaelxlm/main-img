@@ -11,6 +11,10 @@ on:
       - '.idea/**'
       - '.gitignore'
       - '.gitattributes'
+  # 每日定时重建：驱动收录可抓性核对回写（此前是 5 站里唯一无 schedule 的）。
+  # 选 29 点（UTC）= 次日 07:29 CST，与其它站错峰。
+  schedule:
+    - cron: '29 23 * * *'
   workflow_dispatch:
 
 permissions:
@@ -62,6 +66,15 @@ jobs:
           else
             echo "[warn] SEO enhance 拉取失败，沿用本地 data/seo-enhance.json（或留空）"
           fi
+      - name: Refresh observation ledger (crawlability)
+        shell: bash
+        run: |
+          # 机械回写：线上可抓性 HTTP/canonical/robots/sitemap 核对 + 回写 data/index-observation.json，
+          # 随本次构建同步线上。取代人工「可抓性复核跑脚本」。
+          # 巡检不阻断部署：失败只告警继续（规范：直达入口而非流程卡点）。
+          NODE=/www/server/nodejs/v20.18.3/bin/node
+          [ -x "$NODE" ] || NODE=node
+          $NODE scripts/index-observation.js || echo "[warn] 可抓性核对失败，沿用台账原值"
       - name: Build (cache-bust ?v + prerender landing pages)
         shell: bash
         run: |
