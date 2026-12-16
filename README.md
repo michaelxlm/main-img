@@ -86,7 +86,7 @@ node scripts/build.js
 
 拉取中台 sample/rank 接口（**WO-155 正常扩容**：每类按 `sort=download` 追加拉取 6 页，候选池 `PER_CATEGORY_FETCH=200`）→ 枚举真实分类码（`data/type-registry.json` 累计登记防抽样抖动）→ 按质量分级（有 title 优先，desc/tag 加分）去重选品，取满 `DETAIL_TARGET=300`（受 `DETAIL_LIMIT=400` 硬上限约束）→ 生成 `category/*.html`（每类首屏 40 张）与 `p/*.html`（仅预渲染精选集，全量 22 万在库图仍运行时取数）→ **WO-155：从精选集取 12 张静态卡注入 `index.html`/`browse.html`/`rank.html` 的 `<!--SSG:GRID-->`（运行时 `gallery.js` 仍清空容器取数；无 JS 爬虫看到非空首屏）** → 重写 `sitemap.xml`（主页面 + 全部生成页）与 `image-sitemap.xml` → 同步收录台账 → CSS/JS 盖**内容哈希** `?v=` 令牌（`assetContentHash(rel)` 取文件 sha256 hex 前 10 位；2026-12-09 起不再用日期戳，避免同日二次部署被 1 年 immutable 缓存命中旧版；`detail-set.js` 故意不盖、保持常新）→ **产物门禁：列表页静态卡 ≥12 且全部指向在册详情页、类目页首屏非空，不过即中断构建（CI 阻断部署）**。
 
-API 请求带有限重试 + 退避；网关抖动导致部分/整体失败时，沿用仓库上次的 sitemap 与已生成页、只增不删，不再把已收录 URL 抹掉。生成页为产物，需随仓库 commit（CI 部署前仍会重跑构建）。可抓性复核：`node scripts/index-observation.js`（默认站点 `https://img.fangkelianmeng.com`）。
+API 请求带有限重试 + 退避；网关抖动导致部分/整体失败时，沿用仓库上次的 sitemap 与已生成页、只增不删，不再把已收录 URL 抹掉。生成页为产物，需随仓库 commit（CI 部署前仍会重跑构建）。本地复核入口：`node scripts/index-observation.js`（默认站点 `https://img.fangkelianmeng.com`；每日部署链已自动跑）。
 
 ## API 接口
 
