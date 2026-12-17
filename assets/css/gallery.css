@@ -196,7 +196,7 @@
 .gm-tag {
   padding: 2px var(--space-2, 8px); border-radius: var(--radius-pill);
   background: rgba(255,255,255,.2); color: #fff;
-  font-size: 0.6875rem; font-weight: 500;
+  font-size: 0.75rem; font-weight: 500;
 }
 
 /* 图片操作按钮 */
@@ -408,7 +408,7 @@ details.faq .faq-body { padding: 0 var(--space-4, 16px) var(--space-3, 12px); co
   background: rgba(0,0,0,.58); color: #fff; font: inherit; font-size: 0.75rem; cursor: pointer;
 }
 .gm-collection-pick option { color: #111; background: #fff; }
-@media (max-width: 860px) { .gm-favorite-tools { grid-template-columns: 1fr; } }
+@media (max-width: 980px) { .gm-favorite-tools { grid-template-columns: 1fr; } }
 
 /* ---------------------------------- 响应式 ---------------------------------- */
 @media (max-width: 1200px) { .gm-grid { columns: 4; } }

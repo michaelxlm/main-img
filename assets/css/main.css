@@ -61,7 +61,7 @@ body {
   margin: 0;
   font-family: var(--font);
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: var(--leading-body, 1.75);
   color: var(--text);
   background: var(--bg);
   overflow-wrap: break-word;
@@ -378,7 +378,7 @@ body[data-page="home"] .section { padding-top: var(--space-5, 24px); padding-bot
 .gm-card { transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease); }
 .gm-card:hover, .gm-card:focus-within { box-shadow: var(--shadow-lg); border-color: var(--accent); }
 .btn-primary, .btn-accent { box-shadow: 0 8px 22px -12px var(--accent); }
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   .hero { padding-top: var(--space-6, 32px); padding-bottom: 20px; }
   .section { padding-top: var(--space-6, 32px); padding-bottom: var(--space-6, 32px); }
 }
