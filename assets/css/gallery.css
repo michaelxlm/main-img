@@ -111,6 +111,8 @@
 .gm-grid {
   columns: 5;
   column-gap: 16px;
+  width: 100%;
+  max-width: 100%;
 }
 /* WO-394：运行时卡片外层 wrapper 包住 <a class=gm-card> 与兄弟操作区，避免 a 内嵌交互元素。
    SSG 静态卡仍是裸 <a class=gm-card>，两套共用卡片视觉。 */
@@ -123,6 +125,7 @@
 .gm-card {
   display: block;
   position: relative;
+  max-width: 100%;
   margin-bottom: 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -135,8 +138,9 @@
 @media (hover: hover) {
   .gm-card:hover { box-shadow: var(--shadow-lg); border-color: var(--border-strong); }
 }
+.gm-card picture { display: block; max-width: 100%; }
 .gm-card img {
-  width: 100%; height: auto; display: block;
+  width: 100%; max-width: 100%; height: auto; display: block;
   /* 声明的 aspect-ratio 与实际拉取的缩略图比例可能不同，fill 会把图横向拉伸约 11%；
      cover 让图片裁切而非变形，保持原图比例。 */
   object-fit: cover;
@@ -350,7 +354,7 @@
 .cta-band p { margin-top: 6px; color: var(--text-muted); font-size: 0.9rem; }
 
 /* ---------------------------------- FAQ ---------------------------------- */
-.faq-list { max-width: 100%; margin: 0 auto; display: grid; gap: var(--space-3, 12px); }
+.faq-list { margin: 0; display: grid; gap: var(--space-3, 12px); }
 details.faq { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
 details.faq summary {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-4, 16px);

@@ -316,7 +316,8 @@ function staticCard(item, detailSet, eager) {
   var avif = thumbUrlAvif(item);
   var raw = imgUrl(item);
   var webp = isOssUrl(raw) ? [400, 800].map(function (width) { return ossResize(raw, width) + ' ' + width + 'w'; }).join(', ') : (raw ? raw + ' 1x, ' + raw + ' 2x' : '');
-  var sizes = '(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px';
+  // 与 gallery.css 的 .gm-grid 列断点对齐：≤1200 4 列 / ≤980 3 列 / ≤720 2 列 / ≤480 仍 2 列。
+  var sizes = '(max-width: 480px) 50vw, (max-width: 720px) 50vw, (max-width: 980px) 33vw, (max-width: 1200px) 25vw, 320px';
   // 首屏前 6 张立即加载，避免「筛选收起后卡片已进视口但还在懒加载」出现空白。
   var loadingAttr = 'loading="' + (eager ? 'eager' : 'lazy') + '"' + (eager ? ' fetchpriority="high"' : '');
   // WO-219 消费腿（预渲染与 gallery.js 运行时同口径）：alt 优先取 API 附上的生成值（rank/sample 都走
