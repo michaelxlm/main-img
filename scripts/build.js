@@ -232,6 +232,7 @@ function renderHeader(active) {
     + nav('/', '首页', 'home') + '\n'
     + nav('/browse.html', '全部图片', 'browse') + '\n'
     + nav('/rank.html', '热门排行', 'rank') + '\n'
+    + nav('/report.html', '访问热榜', 'report') + '\n'
     + nav('/category.html', '分类', 'category') + '\n'
     + nav('/favorites.html', '收藏', 'favorites') + '\n'
     + nav('/about.html', '关于', 'about') + '\n'
@@ -267,7 +268,7 @@ function renderFooter() {
     + '          <p>高清壁纸图片精选，发现美图，装点屏幕</p>\n          <div class="footer-contact"><h4>联系</h4><ul>\n'
     + '            <li><a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a></li>\n            <li><a href="https://antucao.com" target="_blank" rel="noopener">反馈 / 其他 → antucao.com</a></li>\n          </ul></div>\n        </div>\n'
     + '        <div class="footer-col"><h4>站点</h4><ul>\n'
-    + '          <li><a href="/">首页</a></li>\n          <li><a href="/browse.html">全部图片</a></li>\n          <li><a href="/rank.html">热门排行</a></li>\n          <li><a href="/category.html">分类浏览</a></li>\n          <li><a href="/favorites.html">我的收藏</a></li>\n          <li><a href="/about.html">关于与免责</a></li>\n        </ul></div>\n'
+    + '          <li><a href="/">首页</a></li>\n          <li><a href="/browse.html">全部图片</a></li>\n          <li><a href="/rank.html">热门排行</a></li>\n          <li><a href="/report.html">访问热榜</a></li>\n          <li><a href="/category.html">分类浏览</a></li>\n          <li><a href="/favorites.html">我的收藏</a></li>\n          <li><a href="/about.html">关于与免责</a></li>\n        </ul></div>\n'
     + '        <div class="footer-col"><h4>更多站点</h4>\n<ul>\n' + more + '\n</ul></div>\n      </div>\n'
     + '      <div class="container"><div class="ad-slot" data-ad-slot="footer"></div></div>\n'
     + '      <div class="footer-bottom"><span>© 2026 ' + SITE_NAME + '</span><div class="footer-links"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备18062653号-23</a>'
@@ -567,6 +568,7 @@ function refreshSitemap(extraPages) {
     { loc: '/', changefreq: 'daily', priority: '1.0' },
     { loc: '/browse.html', changefreq: 'daily', priority: '0.9' },
     { loc: '/rank.html', changefreq: 'daily', priority: '0.9' },
+    { loc: '/report.html', changefreq: 'monthly', priority: '0.6' },
     { loc: '/category.html', changefreq: 'weekly', priority: '0.8' },
     { loc: '/about.html', changefreq: 'monthly', priority: '0.4' },
   ].concat(extraPages || []).filter(function (p) {
@@ -1017,7 +1019,7 @@ async function main() {
   } else {
     console.log('\nAPI 不可达，沿用上次 sitemap / 生成页（不清空已收录 URL）。');
     Object.keys(prevManifest).forEach(function (loc) {
-      if (['/', '/browse.html', '/rank.html', '/category.html', '/about.html'].indexOf(loc) === -1) {
+      if (['/', '/browse.html', '/rank.html', '/report.html', '/category.html', '/about.html'].indexOf(loc) === -1) {
         extraPages.push(prevManifest[loc]);
       }
     });
@@ -1025,7 +1027,7 @@ async function main() {
 
   // 5. sitemap（主页面 + 本轮生成页）+ 台账同步（台账与 sitemap 全量一一对应，含 5 主页面）
   console.log('\nRefreshing sitemap...');
-  var coreLocs = ['/', '/browse.html', '/rank.html', '/category.html', '/about.html'];
+  var coreLocs = ['/', '/browse.html', '/rank.html', '/report.html', '/category.html', '/about.html'];
   var count = refreshSitemap(extraPages);
   var locs = coreLocs.concat(extraPages.map(function (p) { return p.loc; }));
   var obsCount = syncObservation(locs);
