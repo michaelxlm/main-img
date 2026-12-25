@@ -8,6 +8,13 @@
   'use strict';
 
   var API = 'https://api.xuyiheng.com/api/v1/public/report/site-rank/main-img';
+  // page 为 data-page 逻辑标识而非 URL：仅对一一对应静态页的标识生成真实链接，
+  // 多实例页（detail / category-landing）与错误页展示纯文本，避免拼出 404 链接。
+  var PAGE_URLS = {
+    'about': '/about.html', 'browse': '/browse.html', 'category': '/category.html',
+    'favorites': '/favorites.html', 'home': '/', 'rank': '/rank.html',
+    'report': '/report.html'
+  };
   var STATES = ['state-loading', 'state-error', 'state-empty', 'state-table'];
 
   function esc(v) {
@@ -35,12 +42,12 @@
   }
 
   function pageHref(p) {
-    var s = String(p || '/');
-    return s.charAt(0) === '/' ? s : '/' + s;
+    var key = String(p || '');
+    return Object.prototype.hasOwnProperty.call(PAGE_URLS, key) ? PAGE_URLS[key] : null;
   }
 
   function row(it, i) {
-    var href = esc(pageHref(it.page));
+    var href = pageHref(it.page);
     var delta;
     if (it.deltaPct === null || it.deltaPct === undefined) {
       delta = '<span class="rp-new">新增</span>';
@@ -51,7 +58,9 @@
     }
     return '<tr>'
       + '<td class="rp-rank">' + (i + 1) + '</td>'
-      + '<td><a class="rp-path" href="' + href + '">' + esc(pageHref(it.page)) + '</a></td>'
+      + '<td>' + (href
+        ? '<a class="rp-path" href="' + esc(href) + '">' + esc(href) + '</a>'
+        : '<span class="rp-path">' + esc(it.page || '—') + '</span>') + '</td>'
       + '<td class="num">' + fmtNum(it.pv) + '</td>'
       + '<td class="num">' + fmtNum(it.uv) + '</td>'
       + '<td class="num">' + delta + '</td>'
