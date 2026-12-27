@@ -73,38 +73,57 @@
   function toHttps(u) {
     return u && u.indexOf('http://') === 0 ? 'https://' + u.slice(7) : u;
   }
+  // 用 URL 对象解析，保留 #fragment（原字符串拼参数会把 ?x-oss-process 挤进 fragment）
+  function parseImgUrl(raw) {
+    if (!raw) return null;
+    var s = String(raw);
+    if (!/^https?:\/\//i.test(s)) {
+      s = 'https://antucao.oss-cn-beijing.aliyuncs.com/' + s;
+    }
+    try {
+      var parsed = new global.URL(s);
+      if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+      return parsed;
+    } catch (e) { return null; }
+  }
   function imgUrl(item) {
     if (!item) return '';
     // 优先使用 ali_url，其次 url，直接使用原始 OSS URL（img.fangkelianmeng.com 未配 CDN 回源）
     var raw = item.ali_url || item.url || '';
     if (!raw) return '';
-    // 如果是相对路径，拼接 OSS 基础地址
-    if (raw.indexOf('http') !== 0) {
-      raw = 'https://antucao.oss-cn-beijing.aliyuncs.com/' + raw;
-    }
-    return toHttps(raw);
+    var parsed = parseImgUrl(raw);
+    return parsed ? parsed.href : toHttps(raw);
   }
 
   // OSS 图片处理（x-oss-process）：缩略图/大图展示统一走 OSS 原图裁剪，
   // 避免直接拉几 MB 的原图；gif 不转格式（会丢动画）。实测生产 OSS 支持 resize/webp/quality/avif。
   function isOssUrl(u) { return !!u && u.indexOf('aliyuncs.com') >= 0; }
-  function ossResize(u, w) {
-    if (!u || u.indexOf('x-oss-process') >= 0) return u;
-    var sep = u.indexOf('?') >= 0 ? '&' : '?';
-    var gif = /\.gif([?#]|$)/i.test(u);
-    var proc = gif ? 'image/resize,w_' + w
-      : 'image/resize,w_' + w + '/format,webp/quality,q_80';
-    return u + sep + 'x-oss-process=' + encodeURIComponent(proc);
+  function withOssProcess(u, w, format) {
+    if (!u) return u;
+    try {
+      var parsed = new global.URL(u);
+      if (parsed.searchParams.has('x-oss-process')) return u;
+      var gif = /\.gif$/i.test(parsed.pathname);
+      if (gif && format === 'avif') return u; // gif 不支持 AVIF 转码
+      var proc = format === 'avif'
+        ? 'image/resize,w_' + w + '/format,avif/quality,q_80'
+        : (gif ? 'image/resize,w_' + w : 'image/resize,w_' + w + '/format,webp/quality,q_80');
+      parsed.searchParams.set('x-oss-process', proc);
+      return parsed.href;
+    } catch (e) {
+      // 非标准 URL：沿用既有字符串拼接兜底
+      if (u.indexOf('x-oss-process') >= 0) return u;
+      var sep = u.indexOf('?') >= 0 ? '&' : '?';
+      var isGif = /\.gif([?#]|$)/i.test(u);
+      if (isGif && format === 'avif') return u;
+      var fallback = format === 'avif' ? 'image/resize,w_' + w + '/format,avif/quality,q_80'
+        : (isGif ? 'image/resize,w_' + w : 'image/resize,w_' + w + '/format,webp/quality,q_80');
+      return u + sep + 'x-oss-process=' + encodeURIComponent(fallback);
+    }
   }
+  function ossResize(u, w) { return withOssProcess(u, w, 'webp'); }
   // AVIF 变体：比 WebP 压缩率更高，现代浏览器优先使用；gif 不转格式
-  function ossAvif(u, w) {
-    if (!u || u.indexOf('x-oss-process') >= 0) return u;
-    var sep = u.indexOf('?') >= 0 ? '&' : '?';
-    var gif = /\.gif([?#]|$)/i.test(u);
-    if (gif) return u; // gif 不支持 AVIF 转码
-    var proc = 'image/resize,w_' + w + '/format,avif/quality,q_80';
-    return u + sep + 'x-oss-process=' + encodeURIComponent(proc);
-  }
+  function ossAvif(u, w) { return withOssProcess(u, w, 'avif'); }
 
   function otherThumb(item) {
     // otherUrls 元素可能是对象 {url, height, width} 或字符串（多为第三方外链）

@@ -9,6 +9,8 @@ tags: [main-img, 静态站]
 
 # 小满美图（img.fangkelianmeng.com）
 
+> 计数口径：页面 / sitemap / 条目数量一律以当前仓库 `sitemap.xml` 与构建产物为准；本 README 与 `knowledge/10-projects/main-img/docs/*-项目信息.md` 中的历史数字可能漂移，不作为判据。
+
 高清壁纸图片精选站，汇聚海量精美壁纸，支持搜索、分类浏览与热门排行。
 
 ## 技术栈
@@ -70,7 +72,7 @@ main-img/
 | 全部图片 | `browse.html` | 可折叠高级筛选面板 + 随机一张 + 分页浏览 + 多排序方式，展示总张数；同 WO-155 首屏预渲染 |
 | 热门排行 | `rank.html` | 按下载/点赞/浏览排序，卡片带名次角标（前 3 名金银铜）；同 WO-155 首屏预渲染 |
 | 分类 | `category.html` | 分类卡片入口（链向落地页；`data/categories.json` 定义 chip，构建另覆盖 `type-registry.json` 历史分类码） |
-| 分类落地页 | `category/{slug}.html` | 构建期预渲染（每类首屏 40 张静态卡 + SEO 文案），`build.js` 生成、勿手改；WO-155 正常扩容后 23 页 |
+| 分类落地页 | `category/{slug}.html` | 构建期预渲染（每类首屏 40 张静态卡 + SEO 文案），`build.js` 生成、勿手改；以 `data/categories.json` 为准（现 21 页，字典外历史分类页由构建清退） |
 | 详情精选页 | `p/{id}.html` | 构建期预渲染（大图/元信息/下载/同类推荐/ImageObject，目标 300 / 硬上限 400），`build.js` 生成、勿手改 |
 | 我的收藏 | `favorites.html` | 浏览本地收藏，支持取消/清空（noindex，不进 sitemap） |
 | 关于 | `about.html` | 数据来源、版权声明、FAQ |

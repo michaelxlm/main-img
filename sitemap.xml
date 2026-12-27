@@ -1636,16 +1636,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://img.fangkelianmeng.com/category/military.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://img.fangkelianmeng.com/category/bing.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://img.fangkelianmeng.com/scene/index.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>

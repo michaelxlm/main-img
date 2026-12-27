@@ -820,6 +820,28 @@ async function main() {
   var activeSlugs = Object.keys(realCodes).length
     ? Object.keys(realCodes)
     : CATS.map(function (c) { return c.slug; });
+  // 字典（categories.json）是分类落地页唯一收口口径：type-registry.json 中的历史码
+  // （如 bing / military）不在字典内，其旧分类页应从 category/ 与 sitemap 清退，避免孤儿页与计数漂移。
+  var dictSlugs = {};
+  CATS.forEach(function (c) { dictSlugs[c.slug] = true; });
+  function isStaleCategoryLoc(loc) {
+    var m = /^\/category\/([^/]+)\.html$/.exec(String(loc || ''));
+    return !!(m && !dictSlugs[m[1]]);
+  }
+  function cleanStaleCategoryPages() {
+    var dir = path.join(ROOT, 'category');
+    if (!fs.existsSync(dir)) return 0;
+    var removed = 0;
+    fs.readdirSync(dir).forEach(function (f) {
+      if (/\.html$/.test(f) && isStaleCategoryLoc('/category/' + f)) {
+        fs.unlinkSync(path.join(dir, f));
+        removed++;
+      }
+    });
+    if (removed) console.log('  清退字典外旧分类页 ' + removed + ' 个');
+    return removed;
+  }
+  cleanStaleCategoryPages();
 
   var itemsByCat = {};   // slug -> list（下载榜头部，用于分类页 + 选品）
   var paginationByCat = {};
@@ -937,6 +959,7 @@ async function main() {
     console.log('\nGenerating category landing pages...');
     var generatedSlugs = {};
     activeSlugs.forEach(function (slug) {
+      if (!dictSlugs[slug]) return; // 字典外历史分类码不再生成落地页
       var list = (itemsByCat[slug] || []).slice(0, CATEGORY_ABOVE);
       if (!list.length) {
         // API 失败 ≠ 该类目无数据：保留已生成的落地页与 sitemap 条目，等下次成功再刷新
@@ -969,7 +992,11 @@ async function main() {
         body: '  <main id="main"><section class="section hero"><div class="container"><span class="eyebrow">场景取图</span><h1>按场景挑一张壁纸</h1><p class="hero-sub">从现有图库筛选，不新增图源，也不增加人工标注。</p></div></section><section class="section"><div class="container"><div class="grid grid-3">' + sceneCards + '</div></div></section></main>',
         activeNav: 'category', page: 'category-landing' });
       fs.writeFileSync(path.join(ROOT, 'scene', 'index.html'), indexHtml, 'utf8');
-      fs.writeFileSync(path.join(ROOT, 'scene', 'other.html'), indexHtml, 'utf8');
+      // other.html 是独立场景页：canonical / og:url 必须自指，不能与 /scene/index.html 重复规范页
+      var otherHtml = indexHtml
+        .replace(/<link rel="canonical" href="[^"]*\/scene\/index\.html">/, '<link rel="canonical" href="' + SITE_URL + '/scene/other.html">')
+        .replace(/<meta property="og:url" content="[^"]*\/scene\/index\.html">/, '<meta property="og:url" content="' + SITE_URL + '/scene/other.html">');
+      fs.writeFileSync(path.join(ROOT, 'scene', 'other.html'), otherHtml, 'utf8');
       extraPages.push({ loc: '/scene/index.html', changefreq: 'weekly', priority: '0.7' });
 
       scenes.forEach(function (scene) {
@@ -1019,7 +1046,7 @@ async function main() {
   } else {
     console.log('\nAPI 不可达，沿用上次 sitemap / 生成页（不清空已收录 URL）。');
     Object.keys(prevManifest).forEach(function (loc) {
-      if (['/', '/browse.html', '/rank.html', '/report.html', '/category.html', '/about.html'].indexOf(loc) === -1) {
+      if (['/', '/browse.html', '/rank.html', '/report.html', '/category.html', '/about.html'].indexOf(loc) === -1 && !isStaleCategoryLoc(loc)) {
         extraPages.push(prevManifest[loc]);
       }
     });

@@ -1322,32 +1322,6 @@
       "archived": false
     },
     {
-      "url": "https://img.fangkelianmeng.com/category/military.html",
-      "lang": "zh",
-      "submitted_at": null,
-      "indexed": "unknown",
-      "http_status": 200,
-      "in_sitemap": true,
-      "robots": "allow",
-      "canonical": "https://img.fangkelianmeng.com/category/military.html",
-      "checked_at": "2026-11-19T14:06:44.745Z",
-      "note": "",
-      "archived": false
-    },
-    {
-      "url": "https://img.fangkelianmeng.com/category/bing.html",
-      "lang": "zh",
-      "submitted_at": null,
-      "indexed": "unknown",
-      "http_status": 200,
-      "in_sitemap": true,
-      "robots": "allow",
-      "canonical": "https://img.fangkelianmeng.com/category/bing.html",
-      "checked_at": "2026-11-19T14:06:44.756Z",
-      "note": "",
-      "archived": false
-    },
-    {
       "url": "https://img.fangkelianmeng.com/p/dcffa82467e9521d002fba544f18dd9d.html",
       "lang": "zh",
       "type": "image",
