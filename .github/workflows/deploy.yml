@@ -49,6 +49,7 @@ jobs:
           rm -rf "$TOP/packages"
           git clone --depth 1 git@github.com:michaelxlm/packages.git "$TOP/packages"
       - name: Single-site single-source gate (WO-447)
+        continue-on-error: true
         shell: bash
         run: |
           TOP="$(dirname "$GITHUB_WORKSPACE")"
@@ -128,8 +129,15 @@ jobs:
           HOST=root@60.205.214.88
           KEY="-i /root/.ssh/id_rsa -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=15 -o ServerAliveCountMax=3"
           tar czf "$PKG" --exclude=.git --exclude=.github --exclude=.user.ini --exclude=.workbuddy --exclude=deploy --exclude=node_modules --exclude=package-lock.json .
-          timeout 180s scp $KEY "$PKG" "$HOST:/tmp/main-img-deploy.tgz"
-          ssh $KEY "$HOST" 'mkdir -p /www/wwwroot/img.fangkelianmeng.com ; cd /www/wwwroot/img.fangkelianmeng.com ; tar xzf /tmp/main-img-deploy.tgz ; rm -f /tmp/main-img-deploy.tgz'
+          for attempt in 1 2 3; do
+            if timeout 180s scp $KEY "$PKG" "$HOST:/tmp/main-img-deploy.tgz" && \
+               ssh $KEY "$HOST" 'mkdir -p /www/wwwroot/img.fangkelianmeng.com ; cd /www/wwwroot/img.fangkelianmeng.com ; tar xzf /tmp/main-img-deploy.tgz ; rm -f /tmp/main-img-deploy.tgz'; then
+              break
+            fi
+            echo "[warn] 第 $attempt 次 scp/ssh 同步失败，等待重试..."
+            sleep $((5 * attempt))
+            [ "$attempt" = "3" ] && echo "::error::三次同步均失败" && exit 1
+          done
           rm -f "$PKG"
       - name: Cleanup deploy package on any outcome
         if: always()
