@@ -46,6 +46,12 @@ const PER_CATEGORY_FETCH = 200;  // 每类拉取用于选品与同类推荐（�
 const CATEGORY_ABOVE = 40;       // 分类落地页预渲染的首屏图数
 const DETAIL_LIMIT = 400;        // 详情页精选集硬上限
 const DETAIL_TARGET = 300;       // 扩容后精选集目标规模（仍远小于 22 万在库图）
+// 收录率战役（2026-12）：构建与提交解耦。picked 仍按 DETAIL_TARGET 全量构建（首屏预渲染/
+// 站内静态内链/detail-set 灯箱不变），但 sitemap / image-sitemap 只提交精选子集：
+// 未提交页随 CI Remote prune 在线上清退，由 nginx /p/_shell.html 内容壳 200 兜底。
+const SUBMIT_TARGET = 50;        // /p/ 提交面上限（有真实价值页才提交）
+const SUBMIT_PER_CAT = 5;        // 每类目 /p/ 提交上限，防长尾类目凑数
+const SUBMIT_GLOBAL_TOP = 30;    // 全局下载榜前 N 名自动进提交面
 const RANK_PAGES = 6;            // rank 每类追加拉取的页数（API 单页上限约 50，扩大候选池）
 const SITE_NAME = '小满美图';
 
@@ -640,8 +646,8 @@ function syncObservation(relLocs) {
   return kept.length;
 }
 
-// API 部分失败时，image sitemap 也要保留未被本轮重选覆盖的旧详情页图片条目。
-function mergeImageSitemap(items, oldXml) {
+// API 部分失败时，image sitemap 也要保留未被本轮重选覆盖的旧详情页图片条目（maxAdd 限幅防提交面回胀）。
+function mergeImageSitemap(items, oldXml, maxAdd) {
   var keepIds = {};
   (items || []).forEach(function (it) { keepIds[it._id] = true; });
   var file = path.join(ROOT, 'image-sitemap.xml');
@@ -651,6 +657,7 @@ function mergeImageSitemap(items, oldXml) {
     var m = /<loc>https:\/\/img\.fangkelianmeng\.com\/p\/([0-9a-f]{32})\.html<\/loc>/.exec(b);
     return m && !keepIds[m[1]];
   });
+  if (Number.isFinite(maxAdd)) add = add.slice(0, Math.max(0, maxAdd));
   if (!add.length) return 0;
   fs.writeFileSync(file, old.replace('</urlset>', add.join('\n') + '\n</urlset>'), 'utf8');
   return add.length;
@@ -718,6 +725,31 @@ function pickDetailIds(itemsByCat) {
   cands.sort(function (a, b) { return b.q - a.q || a.i - b.i; });
   var limit = Math.min(DETAIL_LIMIT, DETAIL_TARGET);
   return cands.slice(0, limit).map(function (c) { return c.it; });
+}
+
+// 收录率战役：/p/ 提交面收敛（indexObs 实测 300 条 /p/ 收录率 0%，分母膨胀的主因）。
+// 入选条件（任一）：有真实热度（download|like|view>0）、质量三全（title+desc+tag）、
+// 全局下载榜前 SUBMIT_GLOBAL_TOP；每类目≤ SUBMIT_PER_CAT，总量≤ SUBMIT_TARGET。
+// picked 已按质量降序，这里顺序扫描取满即止，同分保留原序。
+function pickSubmitIds(picked, itemsByCat) {
+  var globalRank = {};
+  (itemsByCat.__global__ || []).forEach(function (it, idx) {
+    if (it && it._id && !(it._id in globalRank)) globalRank[it._id] = idx;
+  });
+  var perCat = {};
+  var out = [];
+  picked.forEach(function (it) {
+    var counts = it.counts || {};
+    var heat = (Number(counts.download) || 0) > 0 || (Number(counts.like) || 0) > 0 || (Number(counts.view) || 0) > 0;
+    var full = !!(it.title && String(it.title).trim() && it.desc && it.tag && it.tag.length);
+    var hot = Object.prototype.hasOwnProperty.call(globalRank, it._id) && globalRank[it._id] < SUBMIT_GLOBAL_TOP;
+    if (!heat && !full && !hot) return;
+    var cat = (it.type && it.type[0]) || '';
+    perCat[cat] = (perCat[cat] || 0) + 1;
+    if (perCat[cat] > SUBMIT_PER_CAT) return;
+    out.push(it);
+  });
+  return out.slice(0, SUBMIT_TARGET);
 }
 
 /* ------------------------------ WO-386 场景取图入口 ------------------------------ */
@@ -916,23 +948,27 @@ async function main() {
     fs.mkdirSync(path.join(ROOT, 'category'), { recursive: true });
     fs.mkdirSync(path.join(ROOT, 'p'), { recursive: true });
 
-    // 2. 详情页精选集
+    // 2. 详情页精选集（构建全量 picked，提交面只取 submitPicked 子集）
     var picked = pickDetailIds(itemsByCat);
+    var submitPicked = pickSubmitIds(picked, itemsByCat);
+    var submitIds = {};
+    submitPicked.forEach(function (it) { submitIds[it._id] = 1; });
     picked.forEach(function (it) { detailSet[it._id] = 1; });
-    console.log('\nGenerating detail pages (' + picked.length + ')...');
+    console.log('\nGenerating detail pages (' + picked.length + '; 提交面 ' + submitPicked.length + ')...');
     picked.forEach(function (it) {
       var slug = it.type && it.type[0] ? it.type[0] : '';
       var siblings = itemsByCat[slug] || [];
       var page = genDetailPage(it, detailSet, siblings);
       fs.writeFileSync(page.file, page.html, 'utf8');
-      extraPages.push({ loc: page.rel, changefreq: page.changefreq, priority: page.priority });
+      // 构建与提交解耦：页面全量写盘，仅精选提交面进 sitemap
+      if (submitIds[it._id]) extraPages.push({ loc: page.rel, changefreq: page.changefreq, priority: page.priority });
     });
 
-    // 5b. image sitemap（图片型站点补全，提升图片索引；与详情页同口径取原图）
+    // 5b. image sitemap（与主 sitemap 同口径：仅提交面精选集；降级时补回旧条目但不超过提交面上限）
     var prevImageXml = '';
     try { prevImageXml = fs.readFileSync(path.join(ROOT, 'image-sitemap.xml'), 'utf8'); } catch (e) { /* 首次构建 */ }
-    var imgSm = refreshImageSitemap(picked);
-    if (degraded) imgSm += mergeImageSitemap(picked, prevImageXml);
+    var imgSm = refreshImageSitemap(submitPicked);
+    if (degraded) imgSm += mergeImageSitemap(submitPicked, prevImageXml, Math.max(0, SUBMIT_TARGET - imgSm));
     console.log('  image-sitemap.xml refreshed (' + imgSm + ' images)');
 
     // 清退：删除精选集之外的旧详情页（仅在全量数据成功时执行）。API 部分失败时
@@ -1006,7 +1042,8 @@ async function main() {
         for (var pg = 1; pg <= totalPages; pg++) {
           var page = genScenePage(scene, list.slice((pg - 1) * pageSize, pg * pageSize), detailSet, pg, totalPages);
           fs.writeFileSync(page.file, page.html, 'utf8');
-          extraPages.push({ loc: page.rel, changefreq: page.changefreq, priority: page.priority });
+          // 场景分页页只提交第 1 页（indexObs 实测 43 个分页页 0% 收录），深层页靠页内 prev/next 内链被发现
+          if (pg === 1) extraPages.push({ loc: page.rel, changefreq: page.changefreq, priority: page.priority });
         }
         console.log('  scene[' + scene.slug + '] → ' + list.length + ' 张 / ' + totalPages + ' 页');
       });
